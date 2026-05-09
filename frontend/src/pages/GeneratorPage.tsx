@@ -60,16 +60,15 @@ export default function GeneratorPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-gray-100">Password Generator</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Generate cryptographically secure passwords</p>
+        <h1 className="text-xl font-bold text-primary">Password Generator</h1>
+        <p className="text-sm text-tertiary mt-0.5">Generate cryptographically secure passwords</p>
       </div>
 
-      {/* Generated Password Display */}
-      <div className="card p-5">
+      <div className="claude-card p-5">
         <div className="flex items-center gap-3 mb-4">
           <div className={clsx(
-            'flex-1 px-4 py-3.5 bg-gray-950 rounded-xl border font-mono text-base tracking-wider',
-            result ? 'border-vault-600/30 text-vault-200' : 'border-gray-800 text-gray-600'
+            'flex-1 px-4 py-3.5 bg-secondary rounded-xl border font-mono text-base tracking-wider',
+            result ? 'border-claude-500/30 text-claude-600 dark:text-claude-400' : 'border-subtle text-muted'
           )}>
             {result?.password ?? 'Click Generate to create a password'}
           </div>
@@ -81,8 +80,8 @@ export default function GeneratorPage() {
               result
                 ? copied
                   ? 'bg-emerald-500/20 text-emerald-400'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
-                : 'bg-gray-900 text-gray-700 cursor-not-allowed'
+                  : 'bg-tertiary text-tertiary hover:bg-hover hover:text-primary'
+                : 'bg-secondary text-muted cursor-not-allowed'
             )}
             title="Copy"
           >
@@ -93,23 +92,21 @@ export default function GeneratorPage() {
         {result && (
           <div className="space-y-3">
             <PasswordStrengthMeter strength={result.strength} />
-            <div className="flex gap-4 text-xs text-gray-500">
-              <span>Entropy: <span className="text-gray-300 font-medium">{result.entropy} bits</span></span>
-              <span>Length: <span className="text-gray-300 font-medium">{result.password.length} chars</span></span>
+            <div className="flex gap-4 text-xs text-tertiary">
+              <span>Entropy: <span className="text-secondary font-medium">{result.entropy} bits</span></span>
+              <span>Length: <span className="text-secondary font-medium">{result.password.length} chars</span></span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Options */}
-      <div className="card p-5 space-y-5">
-        <h2 className="text-sm font-semibold text-gray-300">Options</h2>
+      <div className="claude-card p-5 space-y-5">
+        <h2 className="text-sm font-semibold text-secondary">Options</h2>
 
-        {/* Length Slider */}
         <div>
           <div className="flex justify-between mb-2">
-            <label className="text-sm text-gray-400">Password Length</label>
-            <span className="text-sm font-semibold text-vault-400 font-mono">{options.length}</span>
+            <label className="text-sm text-tertiary">Password Length</label>
+            <span className="text-sm font-semibold text-claude-500 dark:text-claude-400 font-mono">{options.length}</span>
           </div>
           <input
             type="range"
@@ -117,18 +114,17 @@ export default function GeneratorPage() {
             max={128}
             value={options.length}
             onChange={e => handleOptionChange('length', Number(e.target.value))}
-            className="w-full h-2 bg-gray-800 rounded-full appearance-none cursor-pointer
+            className="w-full h-2 bg-tertiary rounded-full appearance-none cursor-pointer
                        [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4
                        [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full
-                       [&::-webkit-slider-thumb]:bg-vault-500 [&::-webkit-slider-thumb]:cursor-pointer"
+                       [&::-webkit-slider-thumb]:bg-claude-500 [&::-webkit-slider-thumb]:cursor-pointer"
           />
-          <div className="flex justify-between text-xs text-gray-600 mt-1">
+          <div className="flex justify-between text-xs text-muted mt-1">
             <span>8</span>
             <span>128</span>
           </div>
         </div>
 
-        {/* Toggles */}
         <div className="grid grid-cols-2 gap-3">
           {[
             { key: 'uppercase', label: 'Uppercase (A-Z)' },
@@ -143,7 +139,7 @@ export default function GeneratorPage() {
                 onClick={() => handleOptionChange(key, !options[key as keyof typeof options])}
                 className={clsx(
                   'relative w-9 h-5 rounded-full transition-colors duration-200 flex-shrink-0',
-                  options[key as keyof typeof options] ? 'bg-vault-600' : 'bg-gray-700'
+                  options[key as keyof typeof options] ? 'bg-claude-600' : 'bg-tertiary'
                 )}
               >
                 <div className={clsx(
@@ -151,18 +147,17 @@ export default function GeneratorPage() {
                   options[key as keyof typeof options] ? 'translate-x-4' : 'translate-x-0'
                 )} />
               </div>
-              <span className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">{label}</span>
+              <span className="text-sm text-tertiary group-hover:text-primary transition-colors">{label}</span>
             </label>
           ))}
         </div>
       </div>
 
-      {/* Actions */}
       <div className="flex gap-3">
         <button
           onClick={() => generate()}
           disabled={isGenerating}
-          className="btn-primary flex-1 flex items-center justify-center gap-2 py-3"
+          className="claude-btn-primary flex-1 flex items-center justify-center gap-2 py-3"
         >
           <RefreshCw className={clsx('w-4 h-4', isGenerating && 'animate-spin')} />
           {isGenerating ? 'Generating...' : 'Generate Password'}
@@ -170,7 +165,7 @@ export default function GeneratorPage() {
         {result && (
           <button
             onClick={() => setShowSaveModal(true)}
-            className="btn-secondary flex items-center gap-2 px-5"
+            className="claude-btn-secondary flex items-center gap-2 px-5"
           >
             <Save className="w-4 h-4" />
             Save
@@ -178,22 +173,21 @@ export default function GeneratorPage() {
         )}
       </div>
 
-      {/* History */}
       {history.length > 0 && (
-        <div className="card p-5">
-          <h2 className="text-sm font-semibold text-gray-300 mb-3">Recent Passwords</h2>
+        <div className="claude-card p-5">
+          <h2 className="text-sm font-semibold text-secondary mb-3">Recent Passwords</h2>
           <div className="space-y-2">
             {history.map((h, i) => (
-              <div key={i} className="flex items-center gap-3 py-2 border-b border-gray-800/40 last:border-0">
-                <code className="flex-1 text-xs font-mono text-gray-400 truncate">{h.password}</code>
+              <div key={i} className="flex items-center gap-3 py-2 border-b border-subtle last:border-0">
+                <code className="flex-1 text-xs font-mono text-tertiary truncate">{h.password}</code>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-xs text-gray-600">{h.strength}%</span>
+                  <span className="text-xs text-muted">{h.strength}%</span>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(h.password)
                       toast.success('Copied!')
                     }}
-                    className="p-1.5 text-gray-600 hover:text-gray-300 hover:bg-gray-800 rounded transition-all"
+                    className="p-1.5 text-muted hover:text-primary hover:bg-hover rounded transition-all"
                   >
                     <Copy className="w-3 h-3" />
                   </button>
@@ -204,7 +198,6 @@ export default function GeneratorPage() {
         </div>
       )}
 
-      {/* Save modal with pre-filled password */}
       {showSaveModal && result && (
         <AddPasswordModal
           onClose={() => setShowSaveModal(false)}

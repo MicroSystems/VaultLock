@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from '@/store/authStore'
+import { useTheme } from '@/store/ThemeContext'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -30,6 +31,7 @@ function GuestRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { fetchMe, token } = useAuthStore()
+  const { theme } = useTheme()
 
   useEffect(() => {
     if (token) {
@@ -37,15 +39,17 @@ export default function App() {
     }
   }, [token, fetchMe])
 
+  const isDark = theme === 'dark'
+
   return (
     <BrowserRouter>
       <Toaster
         position="top-right"
         toastOptions={{
           style: {
-            background: '#1f2937',
-            color: '#f9fafb',
-            border: '1px solid rgba(75,85,99,0.5)',
+            background: isDark ? '#262626' : '#ffffff',
+            color: isDark ? '#f5f5f5' : '#171717',
+            border: isDark ? '1px solid rgba(38,38,38,0.8)' : '1px solid rgba(229,229,229,0.8)',
             borderRadius: '10px',
             fontSize: '14px',
           },
@@ -54,11 +58,8 @@ export default function App() {
         }}
       />
       <Routes>
-        {/* Guest routes */}
         <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
-
-        {/* Protected routes */}
         <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<Navigate to="/vault" replace />} />
           <Route path="vault" element={<VaultPage />} />
@@ -68,7 +69,6 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
           <Route path="trash" element={<TrashPage />} />
         </Route>
-
         <Route path="*" element={<Navigate to="/vault" replace />} />
       </Routes>
     </BrowserRouter>

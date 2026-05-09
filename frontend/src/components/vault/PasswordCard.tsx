@@ -8,13 +8,13 @@ import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
 const CATEGORY_ICONS: Record<string, string> = {
-  login: '🔑',
-  card: '💳',
-  identity: '🪪',
-  secure_note: '📝',
-  api_key: '🔐',
-  ssh_key: '⚙️',
-  other: '📦',
+  login: '\u{1F511}',
+  card: '\u{1F4B3}',
+  identity: '\u{1FA94}',
+  secure_note: '\u{1F4DD}',
+  api_key: '\u{1F510}',
+  ssh_key: '\u{2699}\u{FE0F}',
+  other: '\u{1F4E6}',
 }
 
 interface Props {
@@ -91,24 +91,22 @@ export default function PasswordCard({ entry }: Props) {
   return (
     <>
       <div className={clsx(
-        'group card p-4 hover:border-gray-700/60 hover:bg-gray-900/80 transition-all duration-200',
-        entry.is_expired && 'border-red-500/20'
+        'group claude-card-hover p-4',
+        entry.is_expired && 'border-red-500/25'
       )}>
         <div className="flex items-start gap-3">
-          {/* Icon */}
-          <div className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center flex-shrink-0 text-base">
+          <div className="w-9 h-9 rounded-lg bg-tertiary flex items-center justify-center flex-shrink-0 text-base">
             {favicon
               ? <img src={favicon} alt="" className="w-5 h-5 rounded" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-              : CATEGORY_ICONS[entry.category] || '🔑'
+              : CATEGORY_ICONS[entry.category] || '\u{1F511}'
             }
           </div>
 
-          {/* Info */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-medium text-sm text-gray-100 truncate">{entry.title}</h3>
+              <h3 className="font-medium text-sm text-primary truncate">{entry.title}</h3>
               {entry.is_expired && (
-                <span className="text-xs px-1.5 py-0.5 bg-red-500/10 text-red-400 rounded border border-red-500/20">
+                <span className="claude-badge bg-red-500/10 text-red-400 border border-red-500/20">
                   Expired
                 </span>
               )}
@@ -117,7 +115,7 @@ export default function PasswordCard({ entry }: Props) {
             {entry.username && (
               <button
                 onClick={handleCopyUsername}
-                className="text-xs text-gray-500 hover:text-gray-300 transition-colors truncate max-w-full block mt-0.5"
+                className="text-xs text-tertiary hover:text-primary transition-colors truncate max-w-full block mt-0.5"
                 title="Click to copy"
               >
                 {entry.username}
@@ -129,7 +127,7 @@ export default function PasswordCard({ entry }: Props) {
                 href={entry.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs text-vault-500 hover:text-vault-400 mt-0.5 truncate"
+                className="flex items-center gap-1 text-xs text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 mt-0.5 truncate"
               >
                 <Globe className="w-3 h-3 flex-shrink-0" />
                 <span className="truncate">{new URL(entry.url).hostname}</span>
@@ -137,18 +135,16 @@ export default function PasswordCard({ entry }: Props) {
               </a>
             )}
 
-            {/* Password strength */}
             <div className="mt-2">
               <PasswordStrengthMeter strength={entry.password_strength} showLabel={false} size="sm" />
             </div>
 
-            {/* Tags */}
             {entry.tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">
                 {entry.tags.map(tag => (
                   <span
                     key={tag.id}
-                    className="text-xs px-1.5 py-0.5 rounded"
+                    className="text-xs px-1.5 py-0.5 rounded-md"
                     style={{ backgroundColor: tag.color + '22', color: tag.color }}
                   >
                     {tag.name}
@@ -158,7 +154,6 @@ export default function PasswordCard({ entry }: Props) {
             )}
           </div>
 
-          {/* Actions */}
           <div className="flex flex-col items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={handleFavorite}
@@ -166,7 +161,7 @@ export default function PasswordCard({ entry }: Props) {
                 'p-1.5 rounded-lg transition-all',
                 entry.is_favorite
                   ? 'text-amber-400 hover:bg-amber-500/10'
-                  : 'text-gray-600 hover:text-amber-400 hover:bg-gray-800'
+                  : 'text-muted hover:text-amber-400 hover:bg-hover'
               )}
               title={entry.is_favorite ? 'Unfavorite' : 'Favorite'}
             >
@@ -174,14 +169,14 @@ export default function PasswordCard({ entry }: Props) {
             </button>
             <button
               onClick={() => setShowEdit(true)}
-              className="p-1.5 text-gray-600 hover:text-gray-300 hover:bg-gray-800 rounded-lg transition-all"
+              className="p-1.5 text-muted hover:text-primary hover:bg-hover rounded-lg transition-all"
               title="Edit"
             >
               <Edit2 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleDelete}
-              className="p-1.5 text-gray-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+              className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
               title="Delete"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -189,12 +184,11 @@ export default function PasswordCard({ entry }: Props) {
           </div>
         </div>
 
-        {/* Bottom actions */}
-        <div className="flex gap-2 mt-3 pt-3 border-t border-gray-800/40">
+        <div className="flex gap-2 mt-3 pt-3 border-t border-subtle">
           <button
             onClick={() => handleRevealAndCopy(true)}
             disabled={isRevealing}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800/60 hover:bg-gray-700/60 text-gray-400 hover:text-gray-200 rounded-lg text-xs transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-tertiary/50 hover:bg-hover text-tertiary hover:text-primary rounded-lg text-xs transition-all"
           >
             <Copy className="w-3 h-3" />
             {isRevealing ? 'Loading...' : 'Copy Password'}
@@ -202,17 +196,16 @@ export default function PasswordCard({ entry }: Props) {
           <button
             onClick={() => handleRevealAndCopy(false)}
             disabled={isRevealing}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800/60 hover:bg-gray-700/60 text-gray-400 hover:text-gray-200 rounded-lg text-xs transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-tertiary/50 hover:bg-hover text-tertiary hover:text-primary rounded-lg text-xs transition-all"
           >
             {showRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
             {showRevealed ? 'Hide' : 'Reveal'}
           </button>
         </div>
 
-        {/* Revealed password */}
         {showRevealed && revealedPassword && (
-          <div className="mt-2 px-3 py-2 bg-gray-950 rounded-lg border border-gray-800">
-            <p className="font-mono text-sm text-vault-300 break-all select-all">{revealedPassword}</p>
+          <div className="mt-2 px-3 py-2 bg-secondary rounded-lg border border-subtle">
+            <p className="font-mono text-sm text-claude-600 dark:text-claude-400 break-all select-all">{revealedPassword}</p>
           </div>
         )}
       </div>

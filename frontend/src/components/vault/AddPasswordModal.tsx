@@ -101,7 +101,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
         {/* Category + Title */}
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1.5">Category</label>
+            <label className="block text-xs font-medium text-secondary mb-1.5">Category</label>
             <select
               name="category"
               value={form.category}
@@ -114,7 +114,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
             </select>
           </div>
           <div className="col-span-2">
-            <label className="block text-xs font-medium text-gray-400 mb-1.5">Title *</label>
+            <label className="block text-xs font-medium text-secondary mb-1.5">Title *</label>
             <input
               name="title"
               value={form.title}
@@ -128,7 +128,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
 
         {/* Username */}
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1.5">Username / Email</label>
+          <label className="block text-xs font-medium text-secondary mb-1.5">Username / Email</label>
           <input
             name="username"
             value={form.username}
@@ -140,7 +140,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
 
         {/* Password */}
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1.5">
+          <label className="block text-xs font-medium text-secondary mb-1.5">
             Password {!editEntry && '*'}
           </label>
           <div className="relative">
@@ -157,14 +157,14 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
+                className="p-1.5 text-muted hover:text-primary transition-colors"
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={generatePassword}
-                className="p-1.5 text-vault-400 hover:text-vault-300 transition-colors"
+                className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
                 title="Generate password"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
 
         {/* URL */}
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1.5">Website URL</label>
+          <label className="block text-xs font-medium text-secondary mb-1.5">Website URL</label>
           <input
             name="url"
             value={form.url}
@@ -193,7 +193,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
         {/* Vault */}
         {vaults.length > 0 && (
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1.5">Vault</label>
+            <label className="block text-xs font-medium text-secondary mb-1.5">Vault</label>
             <select
               name="vault_id"
               value={form.vault_id}
@@ -209,7 +209,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
 
         {/* Notes */}
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1.5">Notes (encrypted)</label>
+          <label className="block text-xs font-medium text-secondary mb-1.5">Notes (encrypted)</label>
           <textarea
             name="notes"
             value={form.notes}

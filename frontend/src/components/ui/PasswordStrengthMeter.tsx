@@ -28,7 +28,7 @@ export default function PasswordStrengthMeter({ strength, showLabel = true, size
 
   return (
     <div className="space-y-1.5">
-      <div className={clsx('w-full bg-gray-800 rounded-full', size === 'sm' ? 'h-1' : 'h-1.5')}>
+      <div className={clsx('w-full bg-tertiary rounded-full', size === 'sm' ? 'h-1' : 'h-1.5')}>
         <div
           className={clsx('h-full rounded-full transition-all duration-500', barColor)}
           style={{ width: `${strength}%` }}
@@ -37,7 +37,7 @@ export default function PasswordStrengthMeter({ strength, showLabel = true, size
       {showLabel && (
         <div className="flex justify-between items-center">
           <span className={clsx('text-xs font-medium', color)}>{label}</span>
-          <span className="text-xs text-gray-600">{strength}/100</span>
+          <span className="text-xs text-muted">{strength}/100</span>
         </div>
       )}
     </div>

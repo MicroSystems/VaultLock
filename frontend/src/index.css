@@ -4,15 +4,52 @@
 
 @layer base {
   :root {
+    --bg-primary: 255 255 255;
+    --bg-secondary: 245 245 245;
+    --bg-tertiary: 229 229 229;
+    --bg-card: 255 255 255;
+    --bg-hover: 240 240 240;
+    --bg-elevated: 255 255 255;
+
+    --text-primary: 23 23 23;
+    --text-secondary: 82 82 82;
+    --text-tertiary: 115 115 115;
+    --text-muted: 163 163 163;
+
+    --border-color: 229 229 229;
+    --border-subtle: 240 240 240;
+    --border-muted: 212 212 212;
+
     --sidebar-width: 260px;
   }
 
+  .dark {
+    --bg-primary: 10 10 10;
+    --bg-secondary: 23 23 23;
+    --bg-tertiary: 38 38 38;
+    --bg-card: 23 23 23;
+    --bg-hover: 38 38 38;
+    --bg-elevated: 38 38 38;
+
+    --text-primary: 245 245 245;
+    --text-secondary: 163 163 163;
+    --text-tertiary: 115 115 115;
+    --text-muted: 82 82 82;
+
+    --border-color: 38 38 38;
+    --border-subtle: 31 31 31;
+    --border-muted: 51 51 51;
+  }
+
   * {
-    @apply border-gray-800;
+    border-color: rgb(var(--border-color));
   }
 
   body {
-    @apply bg-gray-950 text-gray-100 antialiased;
+    background-color: rgb(var(--bg-primary));
+    color: rgb(var(--text-primary));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02","cv03","cv04","cv11";
   }
 
@@ -22,59 +59,168 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-gray-700 rounded-full;
+    background: rgb(var(--bg-tertiary));
+    border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-600;
+    background: rgb(var(--bg-hover));
+  }
+
+  ::selection {
+    background: rgb(218 119 86 / 0.2);
+    color: rgb(197 90 54);
+  }
+
+  .dark ::selection {
+    color: rgb(238 145 93);
   }
 }
 
 @layer components {
+  .claude-card {
+    background-color: rgb(var(--bg-card));
+    border: 1px solid rgb(var(--border-subtle));
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .claude-card-hover {
+    background-color: rgb(var(--bg-card));
+    border: 1px solid rgb(var(--border-subtle));
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .claude-card-hover:hover {
+    background-color: rgb(var(--bg-hover));
+    border-color: rgb(var(--border-muted));
+  }
+
+  .claude-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background-color: rgb(var(--bg-tertiary) / 0.5);
+    border: 1px solid rgb(var(--border-subtle));
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: rgb(var(--text-primary));
+    transition: all 0.2s;
+  }
+
+  .claude-input::placeholder {
+    color: rgb(var(--text-muted));
+  }
+
+  .claude-input:focus {
+    outline: none;
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) rgb(218 119 86 / 0.2);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+    border-color: rgb(218 119 86 / 0.3);
+  }
+
+  .claude-btn-primary {
+    padding: 0.5rem 1rem;
+    background-color: rgb(197 90 54);
+    color: white;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .claude-btn-primary:hover {
+    background-color: rgb(218 119 86);
+  }
+
+  .claude-btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .claude-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .claude-btn-secondary {
+    padding: 0.5rem 1rem;
+    background-color: rgb(var(--bg-secondary));
+    color: rgb(var(--text-secondary));
+    border: 1px solid rgb(var(--border-subtle));
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .claude-btn-secondary:hover {
+    background-color: rgb(var(--bg-tertiary));
+    color: rgb(var(--text-primary));
+  }
+
+  .claude-btn-ghost {
+    padding: 0.5rem 0.75rem;
+    color: rgb(var(--text-muted));
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.15s;
+  }
+
+  .claude-btn-ghost:hover {
+    color: rgb(var(--text-primary));
+    background-color: rgb(var(--bg-hover));
+  }
+
+  .claude-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
   .glass {
-    @apply bg-gray-900/80 backdrop-blur-sm border border-gray-800/50;
+    background-color: rgb(var(--bg-card) / 0.8);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgb(var(--border-subtle));
   }
 
   .input-field {
-    @apply w-full px-3 py-2.5 bg-gray-800/60 border border-gray-700/60 rounded-lg text-gray-100
-           placeholder-gray-500 text-sm
-           focus:outline-none focus:ring-2 focus:ring-vault-500/50 focus:border-vault-500/50
-           transition-all duration-200;
+    @apply claude-input;
   }
 
   .btn-primary {
-    @apply px-4 py-2.5 bg-vault-600 hover:bg-vault-500 text-white rounded-lg text-sm font-medium
-           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-vault-500/50
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply claude-btn-primary;
   }
 
   .btn-secondary {
-    @apply px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-100 rounded-lg text-sm font-medium
-           border border-gray-700/60 transition-all duration-200
-           focus:outline-none focus:ring-2 focus:ring-gray-600/50;
+    @apply claude-btn-secondary;
   }
 
   .btn-ghost {
-    @apply px-3 py-2 text-gray-400 hover:text-gray-100 hover:bg-gray-800/60 rounded-lg text-sm
-           transition-all duration-150 focus:outline-none;
+    @apply claude-btn-ghost;
   }
 
   .card {
-    @apply bg-gray-900/60 border border-gray-800/60 rounded-xl;
+    @apply claude-card;
   }
 
   .strength-bar {
-    @apply h-1 rounded-full transition-all duration-500;
+    height: 0.25rem;
+    border-radius: 9999px;
+    transition: all 0.5s;
   }
 }
 
-/* Password strength colors */
-.strength-0, .strength-1, .strength-2 { @apply bg-red-500; }
-.strength-3, .strength-4 { @apply bg-amber-500; }
-.strength-5, .strength-6 { @apply bg-yellow-500; }
-.strength-7, .strength-8 { @apply bg-emerald-500; }
-.strength-9, .strength-10 { @apply bg-green-400; }
+.strength-0, .strength-1, .strength-2 { background-color: rgb(239 68 68); }
+.strength-3, .strength-4 { background-color: rgb(245 158 11); }
+.strength-5, .strength-6 { background-color: rgb(234 179 8); }
+.strength-7, .strength-8 { background-color: rgb(16 185 129); }
+.strength-9, .strength-10 { background-color: rgb(74 222 128); }
