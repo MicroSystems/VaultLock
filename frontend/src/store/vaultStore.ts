@@ -54,7 +54,6 @@ interface VaultState {
   fetchEntries: (params?: Record<string, unknown>) => Promise<void>
   fetchVaults: () => Promise<void>
   fetchTags: () => Promise<void>
-  createVault: (data: { name: string; description?: string; color?: string; icon?: string }) => Promise<Vault>
   createEntry: (data: unknown) => Promise<PasswordEntry>
   updateEntry: (id: number, data: unknown) => Promise<PasswordEntry>
   deleteEntry: (id: number) => Promise<void>
@@ -107,13 +106,6 @@ export const useVaultStore = create<VaultState>((set, get) => ({
     set({ vaults: res.data.data })
   },
 
-  createVault: async (data) => {
-    const res = await vaultApi.create(data)
-    const vault = { ...res.data.data, password_entries_count: 0 }
-    set(state => ({ vaults: [...state.vaults, vault] }))
-    return vault
-  },
-
   fetchTags: async () => {
     const res = await tagApi.list()
     set({ tags: res.data.data })
@@ -122,14 +114,7 @@ export const useVaultStore = create<VaultState>((set, get) => ({
   createEntry: async (data) => {
     const res = await passwordApi.create(data)
     const entry = res.data.data
-    set(state => ({
-      entries: [entry, ...state.entries],
-      vaults: state.vaults.map(v =>
-        v.id === entry.vault_id
-          ? { ...v, password_entries_count: (v.password_entries_count ?? 0) + 1 }
-          : v
-      ),
-    }))
+    set(state => ({ entries: [entry, ...state.entries] }))
     return entry
   },
 
@@ -143,16 +128,8 @@ export const useVaultStore = create<VaultState>((set, get) => ({
   },
 
   deleteEntry: async (id) => {
-    const entry = get().entries.find(e => e.id === id)
     await passwordApi.delete(id)
-    set(state => ({
-      entries: state.entries.filter(e => e.id !== id),
-      vaults: state.vaults.map(v =>
-        entry && v.id === entry.vault_id && (v.password_entries_count ?? 0) > 0
-          ? { ...v, password_entries_count: v.password_entries_count! - 1 }
-          : v
-      ),
-    }))
+    set(state => ({ entries: state.entries.filter(e => e.id !== id) }))
   },
 
   toggleFavorite: async (id) => {

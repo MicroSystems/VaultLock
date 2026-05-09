@@ -3,8 +3,9 @@ import Modal from '@/components/ui/Modal'
 import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter'
 import { useVaultStore } from '@/store/vaultStore'
 import { passwordApi } from '@/api'
-import { Eye, EyeOff, RefreshCw } from 'lucide-react'
+import { Eye, EyeOff, RefreshCw, Wand2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import clsx from 'clsx'
 
 interface Props {
   onClose: () => void
@@ -97,14 +98,15 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
   return (
     <Modal title={editEntry ? 'Edit Password' : 'Add Password'} onClose={onClose} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Category + Title */}
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-surface-400 mb-1.5">Category</label>
+            <label className="block text-xs font-medium text-gray-400 mb-1.5">Category</label>
             <select
               name="category"
               value={form.category}
               onChange={handleChange}
-              className="claude-input"
+              className="input-field"
             >
               {CATEGORIES.map(c => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -112,31 +114,33 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
             </select>
           </div>
           <div className="col-span-2">
-            <label className="block text-xs font-medium text-surface-400 mb-1.5">Title *</label>
+            <label className="block text-xs font-medium text-gray-400 mb-1.5">Title *</label>
             <input
               name="title"
               value={form.title}
               onChange={handleChange}
               placeholder="e.g. Gmail, Netflix..."
-              className="claude-input"
+              className="input-field"
               required
             />
           </div>
         </div>
 
+        {/* Username */}
         <div>
-          <label className="block text-xs font-medium text-surface-400 mb-1.5">Username / Email</label>
+          <label className="block text-xs font-medium text-gray-400 mb-1.5">Username / Email</label>
           <input
             name="username"
             value={form.username}
             onChange={handleChange}
             placeholder="john@example.com"
-            className="claude-input"
+            className="input-field"
           />
         </div>
 
+        {/* Password */}
         <div>
-          <label className="block text-xs font-medium text-surface-400 mb-1.5">
+          <label className="block text-xs font-medium text-gray-400 mb-1.5">
             Password {!editEntry && '*'}
           </label>
           <div className="relative">
@@ -146,21 +150,21 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
               value={form.password}
               onChange={handleChange}
               placeholder={editEntry ? 'Leave blank to keep current' : 'Enter or generate password'}
-              className="claude-input pr-20 font-mono"
+              className="input-field pr-20 font-mono"
               required={!editEntry}
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="p-1.5 text-surface-500 hover:text-gray-300 transition-colors"
+                className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={generatePassword}
-                className="p-1.5 text-claude-400 hover:text-claude-300 transition-colors"
+                className="p-1.5 text-vault-400 hover:text-vault-300 transition-colors"
                 title="Generate password"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -174,25 +178,27 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
           )}
         </div>
 
+        {/* URL */}
         <div>
-          <label className="block text-xs font-medium text-surface-400 mb-1.5">Website URL</label>
+          <label className="block text-xs font-medium text-gray-400 mb-1.5">Website URL</label>
           <input
             name="url"
             value={form.url}
             onChange={handleChange}
             placeholder="https://example.com"
-            className="claude-input"
+            className="input-field"
           />
         </div>
 
+        {/* Vault */}
         {vaults.length > 0 && (
           <div>
-            <label className="block text-xs font-medium text-surface-400 mb-1.5">Vault</label>
+            <label className="block text-xs font-medium text-gray-400 mb-1.5">Vault</label>
             <select
               name="vault_id"
               value={form.vault_id}
               onChange={handleChange}
-              className="claude-input"
+              className="input-field"
             >
               {vaults.map(v => (
                 <option key={v.id} value={v.id}>{v.name}</option>
@@ -201,23 +207,25 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
           </div>
         )}
 
+        {/* Notes */}
         <div>
-          <label className="block text-xs font-medium text-surface-400 mb-1.5">Notes (encrypted)</label>
+          <label className="block text-xs font-medium text-gray-400 mb-1.5">Notes (encrypted)</label>
           <textarea
             name="notes"
             value={form.notes}
             onChange={handleChange}
             placeholder="Optional notes..."
             rows={3}
-            className="claude-input resize-none"
+            className="input-field resize-none"
           />
         </div>
 
+        {/* Actions */}
         <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={onClose} className="claude-btn-secondary">
+          <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>
-          <button type="submit" disabled={isSubmitting} className="claude-btn-primary">
+          <button type="submit" disabled={isSubmitting} className="btn-primary">
             {isSubmitting ? 'Saving...' : editEntry ? 'Update' : 'Save Password'}
           </button>
         </div>

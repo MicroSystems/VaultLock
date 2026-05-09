@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { useTheme } from '@/store/ThemeContext'
 import { useAuthStore } from '@/store/authStore'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
@@ -30,7 +29,6 @@ function GuestRoute({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const { theme } = useTheme()
   const { fetchMe, token } = useAuthStore()
 
   useEffect(() => {
@@ -45,20 +43,22 @@ export default function App() {
         position="top-right"
         toastOptions={{
           style: {
-            background: theme === 'dark' ? '#1a1a2e' : '#ffffff',
-            color: theme === 'dark' ? '#e8e8f0' : '#1f2937',
-            border: theme === 'dark' ? '1px solid rgba(108,92,231,0.2)' : '1px solid #e5e7eb',
+            background: '#1f2937',
+            color: '#f9fafb',
+            border: '1px solid rgba(75,85,99,0.5)',
             borderRadius: '10px',
             fontSize: '14px',
           },
-          success: { iconTheme: { primary: '#10b981', secondary: theme === 'dark' ? '#fff' : '#fff' } },
+          success: { iconTheme: { primary: '#10b981', secondary: '#fff' } },
           error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
         }}
       />
       <Routes>
+        {/* Guest routes */}
         <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
 
+        {/* Protected routes */}
         <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<Navigate to="/vault" replace />} />
           <Route path="vault" element={<VaultPage />} />

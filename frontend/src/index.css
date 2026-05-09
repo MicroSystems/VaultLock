@@ -7,26 +7,18 @@
     --sidebar-width: 260px;
   }
 
+  * {
+    @apply border-gray-800;
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-gray-950 text-gray-100 antialiased;
     font-feature-settings: "cv02","cv03","cv04","cv11";
   }
 
-  .dark body {
-    @apply bg-surface-950 text-gray-100;
-  }
-
-  ::selection {
-    @apply bg-claude-500/20 text-claude-900;
-  }
-
-  .dark ::selection {
-    @apply bg-claude-600/40 text-white;
-  }
-
   ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
@@ -34,114 +26,45 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 rounded-full;
+    @apply bg-gray-700 rounded-full;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400;
-  }
-
-  .dark ::-webkit-scrollbar-thumb {
-    @apply bg-surface-700/60;
-  }
-
-  .dark ::-webkit-scrollbar-thumb:hover {
-    @apply bg-surface-600/60;
+    @apply bg-gray-600;
   }
 }
 
 @layer components {
   .glass {
-    @apply bg-white/70 backdrop-blur-xl border border-gray-200/60;
+    @apply bg-gray-900/80 backdrop-blur-sm border border-gray-800/50;
   }
 
-  .dark .glass {
-    @apply bg-surface-900/70 border-surface-700/30;
-  }
-
-  .claude-card {
-    @apply bg-white border border-gray-200/80 rounded-xl
-           hover:border-gray-300/80 transition-all duration-200;
-  }
-
-  .dark .claude-card {
-    @apply bg-surface-900/50 border-surface-700/20
-           hover:border-surface-600/40;
-  }
-
-  .claude-card-premium {
-    @apply bg-gradient-to-br from-claude-500/5 to-claude-600/5 border border-claude-500/15 rounded-xl;
-  }
-
-  .dark .claude-card-premium {
-    @apply bg-gradient-to-br from-claude-500/10 to-claude-600/5 border-claude-500/20;
-  }
-
-  .claude-input {
-    @apply w-full px-3.5 py-2.5 bg-gray-100/80 border border-gray-200 rounded-lg
-           text-gray-900 placeholder-gray-400 text-sm
-           focus:outline-none focus:ring-2 focus:ring-claude-500/30 focus:border-claude-500/40
+  .input-field {
+    @apply w-full px-3 py-2.5 bg-gray-800/60 border border-gray-700/60 rounded-lg text-gray-100
+           placeholder-gray-500 text-sm
+           focus:outline-none focus:ring-2 focus:ring-vault-500/50 focus:border-vault-500/50
            transition-all duration-200;
   }
 
-  .dark .claude-input {
-    @apply bg-surface-800/50 border-surface-700/40 text-gray-100 placeholder-surface-500;
+  .btn-primary {
+    @apply px-4 py-2.5 bg-vault-600 hover:bg-vault-500 text-white rounded-lg text-sm font-medium
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-vault-500/50
+           disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
-  .claude-btn-primary {
-    @apply px-4 py-2.5 bg-claude-600 hover:bg-claude-500 text-white rounded-lg text-sm font-medium
-           transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-claude-500/40
-           disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98];
+  .btn-secondary {
+    @apply px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-100 rounded-lg text-sm font-medium
+           border border-gray-700/60 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-gray-600/50;
   }
 
-  .claude-btn-secondary {
-    @apply px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium
-           border border-gray-200 transition-all duration-150
-           focus:outline-none focus:ring-2 focus:ring-gray-300/50
-           disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98];
-  }
-
-  .dark .claude-btn-secondary {
-    @apply bg-surface-800/60 hover:bg-surface-700/60 text-gray-300
-           border-surface-700/40 focus:ring-surface-500/30;
-  }
-
-  .claude-btn-ghost {
-    @apply px-3 py-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg text-sm
+  .btn-ghost {
+    @apply px-3 py-2 text-gray-400 hover:text-gray-100 hover:bg-gray-800/60 rounded-lg text-sm
            transition-all duration-150 focus:outline-none;
   }
 
-  .dark .claude-btn-ghost {
-    @apply text-surface-400 hover:text-gray-200 hover:bg-surface-800/50;
-  }
-
-  .claude-tab {
-    @apply px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150
-           text-gray-400 hover:text-gray-700;
-  }
-
-  .dark .claude-tab {
-    @apply text-surface-400 hover:text-gray-300;
-  }
-
-  .claude-tab-active {
-    @apply bg-claude-500/10 text-claude-700 border border-claude-500/20;
-  }
-
-  .dark .claude-tab-active {
-    @apply bg-claude-500/15 text-claude-300 border-claude-500/20;
-  }
-
-  .claude-badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium;
-  }
-
-  .claude-divider {
-    @apply border-t border-gray-200;
-  }
-
-  .dark .claude-divider {
-    @apply border-surface-800/40;
+  .card {
+    @apply bg-gray-900/60 border border-gray-800/60 rounded-xl;
   }
 
   .strength-bar {
@@ -149,8 +72,9 @@
   }
 }
 
-.strength-0, .strength-1, .strength-2 { @apply bg-red-500/80; }
-.strength-3, .strength-4 { @apply bg-amber-500/80; }
-.strength-5, .strength-6 { @apply bg-yellow-500/80; }
-.strength-7, .strength-8 { @apply bg-emerald-500/80; }
-.strength-9, .strength-10 { @apply bg-green-400/80; }
+/* Password strength colors */
+.strength-0, .strength-1, .strength-2 { @apply bg-red-500; }
+.strength-3, .strength-4 { @apply bg-amber-500; }
+.strength-5, .strength-6 { @apply bg-yellow-500; }
+.strength-7, .strength-8 { @apply bg-emerald-500; }
+.strength-9, .strength-10 { @apply bg-green-400; }

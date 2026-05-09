@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useVaultStore } from '@/store/vaultStore'
 import PasswordCard from '@/components/vault/PasswordCard'
 import AddPasswordModal from '@/components/vault/AddPasswordModal'
-import { Key, Plus, Upload, Download } from 'lucide-react'
+import { Key, Plus, Filter, Upload, Download } from 'lucide-react'
 import { passwordApi } from '@/api'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
@@ -68,44 +68,52 @@ export default function VaultPage() {
 
   return (
     <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-100">
+          <h1 className="text-xl font-bold text-gray-100">
             {showFavorites ? 'Favorites' : 'All Passwords'}
           </h1>
-          <p className="text-sm text-surface-400 mt-0.5">
+          <p className="text-sm text-gray-500 mt-0.5">
             {totalEntries} {totalEntries === 1 ? 'entry' : 'entries'}
           </p>
         </div>
 
         <div className="flex items-center gap-2 sm:ml-auto">
-          <label className="claude-btn-secondary cursor-pointer flex items-center gap-2">
+          {/* Import */}
+          <label className="btn-secondary cursor-pointer flex items-center gap-2">
             <Upload className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
             <input type="file" accept=".csv" className="hidden" onChange={handleImport} disabled={isImporting} />
           </label>
 
-          <button onClick={handleExport} className="claude-btn-secondary flex items-center gap-2">
+          {/* Export */}
+          <button onClick={handleExport} className="btn-secondary flex items-center gap-2">
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
           </button>
 
-          <button onClick={() => setShowAdd(true)} className="claude-btn-primary flex items-center gap-2">
+          {/* Add */}
+          <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2">
             <Plus className="w-4 h-4" />
             Add
           </button>
         </div>
       </div>
 
+      {/* Category Filter + Sort */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="flex items-center gap-1 bg-gray-100 dark:bg-surface-900/60 border border-gray-200 dark:border-surface-700/25 rounded-lg p-1 overflow-x-auto">
+        {/* Category tabs */}
+        <div className="flex items-center gap-1 bg-gray-900/60 border border-gray-800/60 rounded-lg p-1 overflow-x-auto">
           {CATEGORIES.map(cat => (
             <button
               key={cat.value}
               onClick={() => setSelectedCategory(cat.value || null)}
               className={clsx(
-                'claude-tab',
-                selectedCategory === (cat.value || null) && 'claude-tab-active'
+                'px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150',
+                selectedCategory === (cat.value || null)
+                  ? 'bg-vault-600/20 text-vault-300 border border-vault-600/20'
+                  : 'text-gray-500 hover:text-gray-300'
               )}
             >
               {cat.label}
@@ -113,28 +121,30 @@ export default function VaultPage() {
           ))}
         </div>
 
+        {/* Sort */}
         <select
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="claude-input sm:w-44 text-xs"
+          className="input-field sm:w-44 text-xs"
         >
           <option value="updated_at">Last Modified</option>
           <option value="created_at">Date Created</option>
-          <option value="title">Title A-Z</option>
+          <option value="title">Title A–Z</option>
           <option value="password_strength">Strength</option>
         </select>
       </div>
 
+      {/* Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="claude-card p-4 animate-pulse">
+            <div key={i} className="card p-4 animate-pulse">
               <div className="flex gap-3">
-                <div className="w-9 h-9 bg-gray-100 dark:bg-surface-800/60 rounded-lg" />
+                <div className="w-9 h-9 bg-gray-800 rounded-lg" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 bg-gray-100 dark:bg-surface-800/60 rounded w-3/4" />
-                  <div className="h-2.5 bg-gray-100 dark:bg-surface-800/60 rounded w-1/2" />
-                  <div className="h-1.5 bg-gray-100 dark:bg-surface-800/60 rounded w-full mt-3" />
+                  <div className="h-3 bg-gray-800 rounded w-3/4" />
+                  <div className="h-2.5 bg-gray-800 rounded w-1/2" />
+                  <div className="h-1.5 bg-gray-800 rounded w-full mt-3" />
                 </div>
               </div>
             </div>
@@ -142,14 +152,14 @@ export default function VaultPage() {
         </div>
       ) : isEmpty ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-gray-100 dark:bg-surface-900/80 rounded-2xl flex items-center justify-center mb-4 border border-gray-200 dark:border-surface-700/20">
-            <Key className="w-7 h-7 text-gray-300 dark:text-surface-600" />
+          <div className="w-16 h-16 bg-gray-900 rounded-2xl flex items-center justify-center mb-4">
+            <Key className="w-7 h-7 text-gray-700" />
           </div>
-          <h3 className="text-base font-medium text-gray-500 dark:text-surface-400">No passwords yet</h3>
-          <p className="text-sm text-gray-400 dark:text-surface-600 mt-1 max-w-xs">
+          <h3 className="text-base font-medium text-gray-400">No passwords yet</h3>
+          <p className="text-sm text-gray-600 mt-1 max-w-xs">
             Add your first password entry to get started.
           </p>
-          <button onClick={() => setShowAdd(true)} className="claude-btn-primary mt-5 flex items-center gap-2">
+          <button onClick={() => setShowAdd(true)} className="btn-primary mt-5 flex items-center gap-2">
             <Plus className="w-4 h-4" />
             Add Password
           </button>

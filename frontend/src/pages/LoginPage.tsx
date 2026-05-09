@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { authApi } from '@/api'
-import { Eye, EyeOff } from 'lucide-react'
+import { Lock, Eye, EyeOff, Shield } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function LoginPage() {
@@ -21,7 +21,7 @@ export default function LoginPage() {
     try {
       const res = await authApi.login(form)
       setAuth(res.data.user, res.data.token)
-      toast.success('Welcome back')
+      toast.success('Welcome back!')
       navigate('/vault')
     } catch (err: any) {
       const data = err.response?.data
@@ -36,46 +36,48 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-surface-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
+      {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-claude-600/8 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-claude-800/8 rounded-full blur-[100px]" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-vault-600/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-vault-800/5 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative w-full max-w-sm animate-fade-in">
+      <div className="relative w-full max-w-sm">
+        {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 bg-gradient-to-br from-claude-500 to-claude-700 shadow-lg shadow-claude-900/30">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-vault-600 rounded-2xl mb-4 shadow-lg shadow-vault-900/50">
+            <Lock className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Welcome back</h1>
-          <p className="text-sm text-gray-500 dark:text-surface-400 mt-1.5">Sign in to your vault</p>
+          <h1 className="text-2xl font-bold text-gray-100 tracking-tight">VaultLock</h1>
+          <p className="text-sm text-gray-500 mt-1">Sign in to your password vault</p>
         </div>
 
-        <div className="bg-white/70 dark:bg-surface-900/60 backdrop-blur-xl border border-gray-200 dark:border-surface-700/25 rounded-2xl p-6 shadow-2xl">
+        {/* Card */}
+        <div className="bg-gray-900/80 backdrop-blur-sm border border-gray-800/60 rounded-2xl p-6 shadow-2xl">
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-surface-400 mb-1.5">Email</label>
+              <label className="block text-xs font-medium text-gray-400 mb-1.5">Email address</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
                 placeholder="you@example.com"
-                className="claude-input"
+                className="input-field"
                 required
                 autoComplete="email"
                 autoFocus
               />
-              {errors.email && <p className="text-xs text-red-400 mt-1.5">{errors.email}</p>}
+              {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
             </div>
 
+            {/* Password */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-medium text-gray-500 dark:text-surface-400">Password</label>
-                <Link to="/forgot-password" className="text-xs text-claude-400 hover:text-claude-300 transition-colors">
-                  Forgot?
+                <label className="text-xs font-medium text-gray-400">Password</label>
+                <Link to="/forgot-password" className="text-xs text-vault-400 hover:text-vault-300 transition-colors">
+                  Forgot password?
                 </Link>
               </div>
               <div className="relative">
@@ -83,47 +85,46 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
-                  placeholder="Enter your password"
-                  className="claude-input pr-10"
+                  placeholder="Your master password"
+                  className="input-field pr-10"
                   required
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-surface-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {errors.password && <p className="text-xs text-red-400 mt-1.5">{errors.password}</p>}
+              {errors.password && <p className="text-xs text-red-400 mt-1">{errors.password}</p>}
             </div>
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={isLoading}
-              className="claude-btn-primary w-full py-3 mt-2"
+              className="btn-primary w-full py-3 mt-2"
             >
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-gray-200 dark:border-surface-700/20 text-center">
-            <p className="text-sm text-gray-500 dark:text-surface-500">
-              New here?{' '}
-              <Link to="/register" className="text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 font-medium transition-colors">
-                Create account
+          <div className="mt-5 pt-5 border-t border-gray-800/60 text-center">
+            <p className="text-sm text-gray-500">
+              Don't have an account?{' '}
+              <Link to="/register" className="text-vault-400 hover:text-vault-300 font-medium transition-colors">
+                Create one
               </Link>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2 mt-6 text-xs text-gray-400 dark:text-surface-600">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          <span>AES-256 encrypted · Zero-knowledge</span>
+        {/* Security badge */}
+        <div className="flex items-center justify-center gap-2 mt-5 text-xs text-gray-600">
+          <Shield className="w-3.5 h-3.5" />
+          <span>AES-256 encrypted · Zero-knowledge architecture</span>
         </div>
       </div>
     </div>
