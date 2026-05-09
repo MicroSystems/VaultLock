@@ -54,6 +54,8 @@ interface VaultState {
   fetchEntries: (params?: Record<string, unknown>) => Promise<void>
   fetchVaults: () => Promise<void>
   fetchTags: () => Promise<void>
+  createVault: (data: { name: string; description?: string; color?: string }) => Promise<Vault>
+  deleteVault: (id: number) => Promise<void>
   createEntry: (data: unknown) => Promise<PasswordEntry>
   updateEntry: (id: number, data: unknown) => Promise<PasswordEntry>
   deleteEntry: (id: number) => Promise<void>
@@ -109,6 +111,18 @@ export const useVaultStore = create<VaultState>((set, get) => ({
   fetchTags: async () => {
     const res = await tagApi.list()
     set({ tags: res.data.data })
+  },
+
+  createVault: async (data) => {
+    const res = await vaultApi.create(data)
+    const vault = { ...res.data.data, password_entries_count: 0 }
+    set(state => ({ vaults: [...state.vaults, vault] }))
+    return vault
+  },
+
+  deleteVault: async (id) => {
+    await vaultApi.delete(id)
+    set(state => ({ vaults: state.vaults.filter(v => v.id !== id) }))
   },
 
   createEntry: async (data) => {

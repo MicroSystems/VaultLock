@@ -1,15 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   Shield, LayoutDashboard, Key, Wand2, Activity,
-  Settings, Trash2, LogOut, ChevronRight, Star,
-  Tag, Folder, Lock
+  Settings, Trash2, LogOut, Star, Lock, Plus, X
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useVaultStore } from '@/store/vaultStore'
 import { authApi } from '@/api'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+
+const VAULT_COLORS = [
+  '#da7756', '#3b82f6', '#10b981', '#f59e0b', '#ef4444',
+  '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316',
+]
 
 const navItems = [
   { to: '/vault', icon: Key, label: 'All Passwords' },
@@ -22,13 +26,52 @@ const navItems = [
 
 export default function Sidebar() {
   const { user, clearAuth } = useAuthStore()
-  const { vaults, tags, fetchVaults, fetchTags, setSelectedVault, setShowFavorites, selectedVaultId, showFavorites } = useVaultStore()
+  const {
+    vaults, tags, fetchVaults, fetchTags, setSelectedVault,
+    setShowFavorites, selectedVaultId, showFavorites,
+    createVault, deleteVault
+  } = useVaultStore()
   const navigate = useNavigate()
+  const [showCreate, setShowCreate] = useState(false)
+  const [newVault, setNewVault] = useState({ name: '', description: '', color: VAULT_COLORS[0] })
 
   useEffect(() => {
     fetchVaults()
     fetchTags()
   }, [])
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newVault.name.trim()) {
+      toast.error('Vault name is required')
+      return
+    }
+    try {
+      const vault = await createVault({
+        name: newVault.name.trim(),
+        description: newVault.description.trim() || undefined,
+        color: newVault.color,
+      })
+      setSelectedVault(vault.id)
+      navigate('/vault')
+      setShowCreate(false)
+      setNewVault({ name: '', description: '', color: VAULT_COLORS[0] })
+      toast.success('Vault created!')
+    } catch {
+      toast.error('Failed to create vault')
+    }
+  }
+
+  const handleDelete = async (id: number, name: string) => {
+    if (!confirm(`Delete vault "${name}" and all its passwords?`)) return
+    try {
+      await deleteVault(id)
+      if (selectedVaultId === id) setSelectedVault(null)
+      toast.success('Vault deleted')
+    } catch {
+      toast.error('Failed to delete vault')
+    }
+  }
 
   const handleLogout = async () => {
     try {
@@ -81,32 +124,43 @@ export default function Sidebar() {
           Favorites
         </button>
 
-        {vaults.length > 0 && (
-          <>
-            <div className="pt-3 pb-1">
-              <p className="px-3 text-xs font-semibold text-muted uppercase tracking-wider">Vaults</p>
-            </div>
-            {vaults.map(vault => (
-              <button
-                key={vault.id}
-                onClick={() => { setSelectedVault(selectedVaultId === vault.id ? null : vault.id); navigate('/vault') }}
-                className={clsx(
-                  'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150',
-                  selectedVaultId === vault.id ? 'bg-tertiary text-primary' : 'text-tertiary hover:text-primary hover:bg-hover'
-                )}
+        <div className="pt-3 pb-1 flex items-center justify-between px-3">
+          <p className="text-xs font-semibold text-muted uppercase tracking-wider">Vaults</p>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="p-1 text-muted hover:text-primary hover:bg-hover rounded transition-all"
+            title="Create vault"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {vaults.map(vault => (
+          <div key={vault.id} className="group relative flex items-center">
+            <button
+              onClick={() => { setSelectedVault(selectedVaultId === vault.id ? null : vault.id); navigate('/vault') }}
+              className={clsx(
+                'flex-1 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150',
+                selectedVaultId === vault.id ? 'bg-tertiary text-primary' : 'text-tertiary hover:text-primary hover:bg-hover'
+              )}
+            >
+              <span
+                className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-white"
+                style={{ backgroundColor: vault.color }}
               >
-                <span
-                  className="w-3 h-3 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: vault.color }}
-                />
-                <span className="flex-1 text-left truncate">{vault.name}</span>
-                {vault.password_entries_count !== undefined && (
-                  <span className="text-xs text-muted">{vault.password_entries_count}</span>
-                )}
-              </button>
-            ))}
-          </>
-        )}
+                {vault.password_entries_count ?? ''}
+              </span>
+              <span className="flex-1 text-left truncate">{vault.name}</span>
+            </button>
+            <button
+              onClick={() => handleDelete(vault.id, vault.name)}
+              className="absolute right-2 p-1 text-muted opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-500/10 rounded transition-all"
+              title="Delete vault"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        ))}
 
         {tags.length > 0 && (
           <>
@@ -149,6 +203,73 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
+
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setShowCreate(false)}>
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" />
+          <div
+            className="relative w-full max-w-sm bg-elevated border border-subtle rounded-2xl shadow-2xl animate-slide-up p-5"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-primary">Create Vault</h3>
+              <button
+                onClick={() => setShowCreate(false)}
+                className="p-1 text-muted hover:text-primary hover:bg-hover rounded transition-all"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-secondary mb-1">Name</label>
+                <input
+                  value={newVault.name}
+                  onChange={e => setNewVault(p => ({ ...p, name: e.target.value }))}
+                  placeholder="e.g. Personal, Work..."
+                  className="claude-input"
+                  autoFocus
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-secondary mb-1">Description (optional)</label>
+                <input
+                  value={newVault.description}
+                  onChange={e => setNewVault(p => ({ ...p, description: e.target.value }))}
+                  placeholder="What's this vault for?"
+                  className="claude-input"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-secondary mb-1.5">Color</label>
+                <div className="flex gap-2 flex-wrap">
+                  {VAULT_COLORS.map(c => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewVault(p => ({ ...p, color: c }))}
+                      className={clsx(
+                        'w-7 h-7 rounded-full transition-all',
+                        newVault.color === c && 'ring-2 ring-offset-2 ring-offset-elevated ring-claude-500 scale-110'
+                      )}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setShowCreate(false)} className="claude-btn-secondary text-xs">
+                  Cancel
+                </button>
+                <button type="submit" className="claude-btn-primary text-xs">
+                  Create
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </aside>
   )
 }

@@ -1,14 +1,12 @@
-import { Search, Plus, Bell, Sun, Moon } from 'lucide-react'
+import { Search, Bell, Sun, Moon } from 'lucide-react'
 import { useVaultStore } from '@/store/vaultStore'
 import { useTheme } from '@/store/ThemeContext'
-import { useState, useCallback } from 'react'
+import { useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import AddPasswordModal from '@/components/vault/AddPasswordModal'
 
 export default function TopBar() {
   const { setSearch } = useVaultStore()
   const { theme, toggleTheme } = useTheme()
-  const [showAddModal, setShowAddModal] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -49,17 +47,8 @@ export default function TopBar() {
           <button className="p-2 text-muted hover:text-primary hover:bg-hover rounded-lg transition-all">
             <Bell className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-claude-600 hover:bg-claude-500 text-white rounded-lg text-sm font-medium transition-all duration-150 active:scale-[0.98]"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add</span>
-          </button>
         </div>
       </header>
-
-      {showAddModal && <AddPasswordModal onClose={() => setShowAddModal(false)} />}
     </>
   )
 }
