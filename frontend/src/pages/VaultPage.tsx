@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useVaultStore } from '@/store/vaultStore'
 import PasswordCard from '@/components/vault/PasswordCard'
 import AddPasswordModal from '@/components/vault/AddPasswordModal'
-import { Key, Plus, Filter, Upload, Download } from 'lucide-react'
+import { Key, Plus, Upload, Download } from 'lucide-react'
 import { passwordApi } from '@/api'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
@@ -21,14 +21,15 @@ const CATEGORIES = [
 export default function VaultPage() {
   const {
     entries, isLoading, fetchEntries, selectedCategory,
-    setSelectedCategory, totalEntries, showFavorites
+    setSelectedCategory, totalEntries, showFavorites,
+    vaults, selectedVaultId
   } = useVaultStore()
   const [showAdd, setShowAdd] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [sortBy, setSortBy] = useState('updated_at')
 
   useEffect(() => {
-    fetchEntries({ sort_by: sortBy })
+    fetchEntries({ sort_by: sortBy, per_page: 100 })
   }, [sortBy])
 
   const handleExport = async () => {
@@ -50,14 +51,17 @@ export default function VaultPage() {
     const file = e.target.files?.[0]
     if (!file) return
     setIsImporting(true)
+
     try {
       const fd = new FormData()
       fd.append('file', file)
+      const vaultId = selectedVaultId || vaults.find(v => v.is_default)?.id
+      if (vaultId) fd.append('vault_id', String(vaultId))
       const res = await passwordApi.importCsv(fd)
       toast.success(res.data.message)
       fetchEntries()
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Import failed')
+      toast.error(err.response?.data?.message || err.message || 'Import failed')
     } finally {
       setIsImporting(false)
       e.target.value = ''
@@ -128,15 +132,14 @@ export default function VaultPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="claude-card p-4 animate-pulse">
-              <div className="flex gap-3">
-                <div className="w-9 h-9 bg-tertiary rounded-lg" />
+            <div key={i} className="claude-card p-3 animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-tertiary rounded-lg" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 bg-tertiary rounded w-3/4" />
-                  <div className="h-2.5 bg-tertiary rounded w-1/2" />
-                  <div className="h-1.5 bg-tertiary rounded w-full mt-3" />
+                  <div className="h-3 bg-tertiary rounded w-1/4" />
+                  <div className="h-2 bg-tertiary rounded w-1/3" />
                 </div>
               </div>
             </div>
@@ -157,7 +160,7 @@ export default function VaultPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-2">
           {entries.map(entry => (
             <PasswordCard key={entry.id} entry={entry} />
           ))}

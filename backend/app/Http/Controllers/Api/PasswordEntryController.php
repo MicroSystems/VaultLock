@@ -149,7 +149,9 @@ class PasswordEntryController extends Controller
         return response()->json([
             'message' => "Imported {$result['imported']} entries.",
             'imported' => $result['imported'],
+            'total' => $result['total'],
             'errors' => $result['errors'],
+            'skipped' => $result['skipped'],
         ]);
     }
 

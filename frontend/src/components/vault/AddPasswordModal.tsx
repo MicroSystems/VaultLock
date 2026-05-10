@@ -32,7 +32,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
     username: editEntry?.username ?? '',
     password: '',
     url: editEntry?.url ?? '',
-    notes: '',
+    notes: editEntry?.notes ?? '',
     category: editEntry?.category ?? 'login',
     vault_id: editEntry?.vault_id ?? vaults.find(v => v.is_default)?.id ?? '',
     tags: [] as string[],

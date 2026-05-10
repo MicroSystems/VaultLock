@@ -14,6 +14,8 @@ export interface PasswordEntry {
   expires_at?: string
   is_expired: boolean
   has_notes: boolean
+  notes?: string | null
+  custom_fields?: Record<string, unknown> | null
   tags: Tag[]
   vault?: { id: number; name: string; color: string }
   created_at: string

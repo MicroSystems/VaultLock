@@ -192,29 +192,59 @@ class PasswordVaultService
     {
         $imported = 0;
         $errors = [];
+        $skipped = [];
+
+        \Illuminate\Support\Facades\Log::error('CSV IMPORT START', ['row_count' => count($rows)]);
+
+        $fieldMap = [
+            'name' => 'title',
+            'login_password' => 'password',
+            'login_username' => 'username',
+            'login_uri' => 'url',
+            'notes' => 'notes',
+        ];
 
         foreach ($rows as $index => $row) {
             try {
-                if (empty($row['title']) || empty($row['password'])) {
+                // Normalize keys to lowercase and map CSV fields to DB fields
+                $mappedRow = [];
+                foreach ($row as $key => $value) {
+                    $normalizedKey = strtolower(trim($key));
+                    $mappedKey = $fieldMap[$normalizedKey] ?? $normalizedKey;
+                    $mappedRow[$mappedKey] = $value;
+                }
+
+                \Illuminate\Support\Facades\Log::error('Processing row ' . $index, ['title' => $mappedRow['title'] ?? 'NONE', 'has_password' => !empty($mappedRow['password'])]);
+
+                if (empty($mappedRow['title']) || empty($mappedRow['password'])) {
+                    $skipped[] = "Row {$index}: title='{$mappedRow['title']}' password=" . (empty($mappedRow['password']) ? 'EMPTY' : 'present');
                     $errors[] = "Row {$index}: title and password are required";
                     continue;
                 }
 
                 $this->createEntry($user, $vault, [
-                    'title' => $row['title'],
-                    'username' => $row['username'] ?? $row['email'] ?? null,
-                    'password' => $row['password'],
-                    'url' => $row['url'] ?? $row['website'] ?? null,
-                    'notes' => $row['notes'] ?? null,
+                    'title' => $mappedRow['title'],
+                    'username' => $mappedRow['username'] ?? $mappedRow['email'] ?? null,
+                    'password' => $mappedRow['password'],
+                    'url' => $mappedRow['url'] ?? $mappedRow['website'] ?? null,
+                    'notes' => $mappedRow['notes'] ?? null,
                     'category' => 'login',
                 ]);
 
                 $imported++;
             } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('CSV IMPORT ERROR row ' . $index, ['error' => $e->getMessage()]);
                 $errors[] = "Row {$index}: " . $e->getMessage();
             }
         }
 
-        return compact('imported', 'errors');
+        \Illuminate\Support\Facades\Log::error('CSV IMPORT END', [
+            'total_rows' => count($rows),
+            'imported' => $imported,
+            'errors' => $errors,
+            'skipped' => $skipped,
+        ]);
+
+        return ['imported' => $imported, 'errors' => $errors, 'skipped' => $skipped, 'total' => count($rows)];
     }
 }

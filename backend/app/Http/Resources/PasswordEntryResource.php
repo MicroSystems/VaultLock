@@ -23,6 +23,7 @@ class PasswordEntryResource extends JsonResource
             'is_expired' => $this->isExpired(),
             'custom_fields' => $this->custom_fields,
             'has_notes' => !is_null($this->encrypted_notes),
+            'notes' => $this->getDecryptedNotes(),
             'has_totp' => !is_null($this->totp_secret),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->map(fn ($t) => [
                 'id' => $t->id,
