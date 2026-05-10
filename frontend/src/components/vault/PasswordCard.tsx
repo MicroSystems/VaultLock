@@ -12,6 +12,7 @@ interface Props {
 export default function PasswordCard({ entry }: Props) {
   const { toggleFavorite, deleteEntry } = useVaultStore()
   const [showEdit, setShowEdit] = useState(false)
+  const [viewMode, setViewMode] = useState(false)
 
   const handleDelete = async () => {
     if (!confirm(`Delete "${entry.title}"?`)) return
@@ -32,7 +33,8 @@ export default function PasswordCard({ entry }: Props) {
   const getFaviconUrl = (url: string) => {
     try {
       const domain = new URL(url).hostname
-      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+      // Use clearbit logo API which is more reliable
+      return `https://logo.clearbit.com/${domain}`
     } catch {
       return null
     }
@@ -41,23 +43,24 @@ export default function PasswordCard({ entry }: Props) {
   const favicon = entry.url ? getFaviconUrl(entry.url) : null
   const initial = entry.title ? entry.title.charAt(0).toUpperCase() : '?'
 
+  const handleFaviconError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    // Hide the image and let the initial show through
+    e.currentTarget.style.display = 'none'
+  }
+
   return (
     <>
       <div className={clsx(
         'group claude-card-hover p-3 flex items-center gap-3',
         entry.is_expired && 'border-red-500/25'
       )}>
-        <div className="w-8 h-8 rounded-lg bg-tertiary flex items-center justify-center flex-shrink-0 text-sm font-medium text-primary">
+        <div className="w-8 h-8 rounded-lg bg-tertiary flex items-center justify-center flex-shrink-0 text-sm font-medium text-primary overflow-hidden">
           {favicon
-            ? <img 
-                src={favicon} 
-                alt="" 
-                className="w-5 h-5 rounded"
-                onLoad={(e) => { 
-                  if (!(e.target as HTMLImageElement).naturalWidth) {
-                    (e.target as HTMLImageElement).style.display = 'none'
-                  }
-                }}
+            ? <img
+                src={favicon}
+                alt=""
+                className="w-5 h-5"
+                onError={handleFaviconError}
               />
             : initial
           }
@@ -66,7 +69,12 @@ export default function PasswordCard({ entry }: Props) {
         <div className="flex-1 min-w-0 flex items-center gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-medium text-sm text-primary truncate">{entry.title}</h3>
+              <h3
+                onClick={() => { setViewMode(true); setShowEdit(true); }}
+                className="font-medium text-sm text-claude-600 dark:text-claude-500 truncate cursor-pointer hover:text-claude-500 dark:hover:text-claude-400 transition-colors"
+              >
+                {entry.title}
+              </h3>
               {entry.is_expired && (
                 <span className="claude-badge bg-red-500/10 text-red-400 border border-red-500/20 text-xs">
                   Expired
@@ -129,7 +137,8 @@ export default function PasswordCard({ entry }: Props) {
       {showEdit && (
         <AddPasswordModal
           editEntry={entry}
-          onClose={() => setShowEdit(false)}
+          viewMode={viewMode}
+          onClose={() => { setShowEdit(false); setViewMode(false); }}
         />
       )}
     </>

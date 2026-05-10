@@ -1,15 +1,16 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import Modal from '@/components/ui/Modal'
 import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter'
 import { useVaultStore } from '@/store/vaultStore'
 import { passwordApi } from '@/api'
-import { Eye, EyeOff, RefreshCw, Wand2, Key } from 'lucide-react'
+import { Eye, EyeOff, RefreshCw, Wand2, Key, Copy, Check, ExternalLink } from 'lucide-react'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
 interface Props {
   onClose: () => void
   editEntry?: any
+  viewMode?: boolean
 }
 
 const CATEGORIES = [
@@ -22,9 +23,27 @@ const CATEGORIES = [
   { value: 'other', label: 'Other' },
 ]
 
-export default function AddPasswordModal({ onClose, editEntry }: Props) {
+export default function AddPasswordModal({ onClose, editEntry, viewMode = false }: Props) {
   const { createEntry, updateEntry, vaults } = useVaultStore()
   const [showPassword, setShowPassword] = useState(false)
+  const [revealedPassword, setRevealedPassword] = useState('')
+  const [isLoadingPassword, setIsLoadingPassword] = useState(false)
+  const [copiedField, setCopiedField] = useState<string | null>(null)
+
+  useEffect(() => {
+    if ((viewMode || editEntry) && editEntry?.id) {
+      setIsLoadingPassword(true)
+      setRevealedPassword('')
+      passwordApi.reveal(editEntry.id)
+        .then(res => setRevealedPassword(res.data.data?.password ?? res.data.password))
+        .catch(err => {
+          console.error('Failed to reveal password:', err)
+          toast.error('Failed to reveal password')
+        })
+        .finally(() => setIsLoadingPassword(false))
+    }
+  }, [viewMode, editEntry?.id])
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [strength, setStrength] = useState(editEntry?.password_strength ?? 0)
   const [form, setForm] = useState({
@@ -59,6 +78,17 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
       const res = await passwordApi.checkStrength(password)
       setStrength(res.data.strength)
     } catch {}
+  }
+
+  const copyToClipboard = async (text: string, field: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedField(field)
+      toast.success('Copied!')
+      setTimeout(() => setCopiedField(null), 2000)
+    } catch {
+      toast.error('Failed to copy')
+    }
   }
 
   const generatePassword = async () => {
@@ -141,7 +171,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
   }
 
   return (
-    <Modal title={editEntry ? 'Edit Password' : 'Add Password'} onClose={onClose} size="lg">
+    <Modal title={viewMode ? 'View Password' : editEntry ? 'Edit Password' : 'Add Password'} onClose={onClose} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Category + Title */}
         <div className="grid grid-cols-3 gap-3">
@@ -152,6 +182,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
               value={form.category}
               onChange={handleChange}
               className="input-field"
+              disabled={viewMode}
             >
               {CATEGORIES.map(c => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -159,7 +190,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
             </select>
           </div>
           <div className="col-span-2">
-            <label className="block text-xs font-medium text-secondary mb-1.5">Title *</label>
+            <label className="block text-xs font-medium text-secondary mb-1.5">Title</label>
             <input
               name="title"
               value={form.title}
@@ -167,6 +198,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
               placeholder="e.g. Gmail, Netflix..."
               className="input-field"
               required
+              readOnly={viewMode}
             />
           </div>
         </div>
@@ -183,14 +215,26 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
                   className="input-field pr-10 font-mono"
                   required={!editEntry}
                 />
-                <button
-                  type="button"
-                  onClick={generatePassword}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
-                  title="Generate API key"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </button>
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  {viewMode && form.api_key_value && (
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(form.api_key_value, 'api_key')}
+                      className="p-1.5 text-muted hover:text-primary transition-colors"
+                      title="Copy API key"
+                    >
+                      {copiedField === 'api_key' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={generatePassword}
+                    className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
+                    title="Generate API key"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -218,14 +262,52 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
         ) : (
           <>
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1.5">Username / Email</label>
-              <input
-                name="username"
-                value={form.username}
-                onChange={handleChange}
-                placeholder="john@example.com"
-                className="input-field"
-              />
+              <label className="block text-xs font-medium text-secondary mb-1.5">Website URL</label>
+              <div className="relative">
+                <input
+                  name="url"
+                  value={form.url}
+                  onChange={handleChange}
+                  placeholder="https://example.com"
+                  className="input-field"
+                  readOnly={viewMode}
+                />
+                {viewMode && form.url && (
+                  <a
+                    href={form.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-primary transition-colors"
+                    title="Open website"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-secondary mb-1.5">User name</label>
+              <div className="relative">
+                <input
+                  name="username"
+                  value={form.username}
+                  onChange={handleChange}
+                  placeholder="john@example.com"
+                  className="input-field"
+                  readOnly={viewMode}
+                />
+                {viewMode && form.username && (
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(form.username, 'username')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-primary transition-colors"
+                    title="Copy username"
+                  >
+                    {copiedField === 'username' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -233,49 +315,79 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
                 Password {!editEntry && '*'}
               </label>
               <div className="relative">
-                <input
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder={editEntry ? 'Leave blank to keep current' : 'Enter or generate password'}
-                  className="input-field pr-20 font-mono"
-                  required={!editEntry}
-                />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="p-1.5 text-muted hover:text-primary transition-colors"
-                  >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={generatePassword}
-                    className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
-                    title="Generate password"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {isLoadingPassword ? (
+                  <div className="input-field pr-20 font-mono flex items-center text-tertiary">
+                    Loading...
+                  </div>
+                ) : (
+                  <input
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={revealedPassword || form.password}
+                    onChange={handleChange}
+                    placeholder={viewMode ? '' : (editEntry ? 'Leave blank to keep current' : 'Enter or generate password')}
+                    className="input-field pr-20 font-mono"
+                    required={!editEntry}
+                    readOnly={viewMode}
+                  />
+                )}
+                {(viewMode || editEntry) && !isLoadingPassword && (revealedPassword || form.password) && (
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="p-1.5 text-muted hover:text-primary transition-colors"
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                    {viewMode && (
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(revealedPassword || form.password, 'password')}
+                        className="p-1.5 text-muted hover:text-primary transition-colors"
+                        title="Copy password"
+                      >
+                        {copiedField === 'password' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    )}
+                    {editEntry && !viewMode && (
+                      <button
+                        type="button"
+                        onClick={generatePassword}
+                        className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
+                        title="Generate password"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {!viewMode && !editEntry && (
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="p-1.5 text-muted hover:text-primary transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={generatePassword}
+                      className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
+                      title="Generate password"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
-              {form.password && (
+              {form.password && !viewMode && (
                 <div className="mt-2">
                   <PasswordStrengthMeter strength={strength} size="sm" />
                 </div>
               )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-secondary mb-1.5">Website URL</label>
-              <input
-                name="url"
-                value={form.url}
-                onChange={handleChange}
-                placeholder="https://example.com"
-                className="input-field"
-              />
             </div>
           </>
         )}
@@ -335,6 +447,7 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
               value={form.vault_id}
               onChange={handleChange}
               className="input-field"
+              disabled={viewMode}
             >
               {vaults.map(v => (
                 <option key={v.id} value={v.id}>{v.name}</option>
@@ -353,17 +466,20 @@ export default function AddPasswordModal({ onClose, editEntry }: Props) {
             placeholder="Optional notes..."
             rows={3}
             className="input-field resize-none"
+            readOnly={viewMode}
           />
         </div>
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary">
-            Cancel
+            {viewMode ? 'Close' : 'Cancel'}
           </button>
-          <button type="submit" disabled={isSubmitting} className="btn-primary">
-            {isSubmitting ? 'Saving...' : editEntry ? 'Update' : 'Save Password'}
-          </button>
+          {!viewMode && (
+            <button type="submit" disabled={isSubmitting} className="btn-primary">
+              {isSubmitting ? 'Saving...' : editEntry ? 'Update' : 'Save Password'}
+            </button>
+          )}
         </div>
       </form>
     </Modal>
