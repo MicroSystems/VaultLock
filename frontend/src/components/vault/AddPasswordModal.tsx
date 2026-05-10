@@ -171,7 +171,7 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
   }
 
   return (
-    <Modal title={viewMode ? 'View Password' : editEntry ? 'Edit Password' : 'Add Password'} onClose={onClose} size="lg">
+    <Modal title={viewMode ? 'View Password' : editEntry ? 'Edit Password' : 'Add Password'} open onClose={onClose} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Category + Title */}
         <div className="grid grid-cols-3 gap-3">

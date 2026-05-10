@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Star, Edit2, Trash2 } from 'lucide-react'
 import { useVaultStore, type PasswordEntry } from '@/store/vaultStore'
 import AddPasswordModal from './AddPasswordModal'
+import ConfirmModal from '@/components/ui/ConfirmModal'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
@@ -13,14 +14,19 @@ export default function PasswordCard({ entry }: Props) {
   const { toggleFavorite, deleteEntry } = useVaultStore()
   const [showEdit, setShowEdit] = useState(false)
   const [viewMode, setViewMode] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleDelete = async () => {
-    if (!confirm(`Delete "${entry.title}"?`)) return
+    setIsDeleting(true)
     try {
       await deleteEntry(entry.id)
       toast.success('Moved to trash')
+      setShowDeleteConfirm(false)
     } catch {
       toast.error('Failed to delete')
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -124,7 +130,7 @@ export default function PasswordCard({ entry }: Props) {
               <Edit2 className="w-4 h-4" />
             </button>
             <button
-              onClick={handleDelete}
+              onClick={() => setShowDeleteConfirm(true)}
               className="p-1.5 text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
               title="Delete"
             >
@@ -141,6 +147,17 @@ export default function PasswordCard({ entry }: Props) {
           onClose={() => { setShowEdit(false); setViewMode(false); }}
         />
       )}
+
+      <ConfirmModal
+        open={showDeleteConfirm}
+        title="Delete Password"
+        message={`Are you sure you want to delete "${entry.title}"? It will be moved to trash.`}
+        confirmText="Delete"
+        variant="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+        isLoading={isDeleting}
+      />
     </>
   )
 }
