@@ -39,8 +39,17 @@ export default function PasswordCard({ entry }: Props) {
   const getFaviconUrl = (url: string) => {
     try {
       const domain = new URL(url).hostname
-      // Use clearbit logo API which is more reliable
-      return `https://logo.clearbit.com/${domain}`
+      // Primary: Google's favicon service
+      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+    } catch {
+      return null
+    }
+  }
+
+  const getFaviconFallback = (url: string) => {
+    try {
+      const domain = new URL(url).hostname
+      return `https://icons.duckduckgo.com/ip3/${domain}.ico`
     } catch {
       return null
     }
@@ -50,8 +59,18 @@ export default function PasswordCard({ entry }: Props) {
   const initial = entry.title ? entry.title.charAt(0).toUpperCase() : '?'
 
   const handleFaviconError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    // Hide the image and let the initial show through
-    e.currentTarget.style.display = 'none'
+    const img = e.currentTarget
+    if (img.dataset.triedFallback) {
+      img.style.display = 'none'
+      return
+    }
+    img.dataset.triedFallback = 'true'
+    const fallbackUrl = entry.url ? getFaviconFallback(entry.url) : null
+    if (fallbackUrl) {
+      img.src = fallbackUrl
+    } else {
+      img.style.display = 'none'
+    }
   }
 
   return (

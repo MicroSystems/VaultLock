@@ -31,7 +31,8 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
   const [copiedField, setCopiedField] = useState<string | null>(null)
 
   useEffect(() => {
-    if ((viewMode || editEntry) && editEntry?.id) {
+    // Only reveal password when viewing, not when editing
+    if (viewMode && editEntry?.id) {
       setIsLoadingPassword(true)
       setRevealedPassword('')
       passwordApi.reveal(editEntry.id)
@@ -39,6 +40,20 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
         .catch(err => {
           console.error('Failed to reveal password:', err)
           toast.error('Failed to reveal password')
+        })
+        .finally(() => setIsLoadingPassword(false))
+    } else if (editEntry && !viewMode) {
+      // In edit mode, fetch the password to allow editing
+      setIsLoadingPassword(true)
+      setRevealedPassword('')
+      passwordApi.reveal(editEntry.id)
+        .then(res => {
+          const pwd = res.data.data?.password ?? res.data.password
+          setRevealedPassword(pwd)
+          setForm(prev => ({ ...prev, password: pwd }))
+        })
+        .catch(err => {
+          console.error('Failed to reveal password:', err)
         })
         .finally(() => setIsLoadingPassword(false))
     }
@@ -323,7 +338,7 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
                   <input
                     name="password"
                     type={showPassword ? 'text' : 'password'}
-                    value={revealedPassword || form.password}
+                    value={viewMode ? revealedPassword : (form.password || revealedPassword)}
                     onChange={handleChange}
                     placeholder={viewMode ? '' : (editEntry ? 'Leave blank to keep current' : 'Enter or generate password')}
                     className="input-field pr-20 font-mono"
@@ -352,14 +367,24 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
                       </button>
                     )}
                     {editEntry && !viewMode && (
-                      <button
-                        type="button"
-                        onClick={generatePassword}
-                        className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
-                        title="Generate password"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(form.password || revealedPassword, 'password')}
+                          className="p-1.5 text-muted hover:text-primary transition-colors"
+                          title="Copy password"
+                        >
+                          {copiedField === 'password' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={generatePassword}
+                          className="p-1.5 text-claude-500 dark:text-claude-400 hover:text-claude-600 dark:hover:text-claude-300 transition-colors"
+                          title="Generate password"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        </button>
+                      </>
                     )}
                   </div>
                 )}
