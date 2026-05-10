@@ -86,13 +86,14 @@ export const useVaultStore = create<VaultState>((set, get) => ({
     set({ isLoading: true })
     try {
       const state = get()
-      const queryParams = {
-        ...params,
-        search: state.searchQuery || undefined,
-        vault_id: state.selectedVaultId || undefined,
-        category: state.selectedCategory || undefined,
-        favorites: state.showFavorites || undefined,
-      }
+      const queryParams: Record<string, unknown> = { ...params }
+
+      // Add filters from state (only if truthy)
+      if (state.searchQuery) queryParams.search = state.searchQuery
+      if (state.selectedVaultId) queryParams.vault_id = state.selectedVaultId
+      if (state.selectedCategory) queryParams.category = state.selectedCategory
+      if (state.showFavorites) queryParams.favorites = true
+
       const res = await passwordApi.list(queryParams)
       set({
         entries: res.data.data,
@@ -123,29 +124,85 @@ export const useVaultStore = create<VaultState>((set, get) => ({
   },
 
   deleteVault: async (id) => {
+    const defaultVault = get().vaults.find(v => v.is_default)
+
     await vaultApi.delete(id)
-    set(state => ({ vaults: state.vaults.filter(v => v.id !== id) }))
+    set(state => {
+      const remainingVaults = state.vaults.filter(v => v.id !== id)
+
+      // Update entries that were in the deleted vault to use the default vault
+      const updatedEntries = state.entries.map(e => {
+        if (e.vault_id === id && defaultVault) {
+          return { ...e, vault_id: defaultVault.id, vault: defaultVault }
+        }
+        return e
+      })
+
+      return {
+        vaults: remainingVaults,
+        entries: updatedEntries
+      }
+    })
+
+    // Refresh vaults and entries to get correct counts from server
+    await Promise.all([
+      get().fetchVaults(),
+      get().fetchEntries()
+    ])
   },
 
   createEntry: async (data) => {
     const res = await passwordApi.create(data)
     const entry = res.data.data
-    set(state => ({ entries: [entry, ...state.entries] }))
+    set(state => {
+      const updatedVaults = state.vaults.map(v =>
+        v.id === entry.vault_id
+          ? { ...v, password_entries_count: (v.password_entries_count || 0) + 1 }
+          : v
+      )
+      return {
+        entries: [entry, ...state.entries],
+        vaults: updatedVaults
+      }
+    })
     return entry
   },
 
   updateEntry: async (id, data) => {
     const res = await passwordApi.update(id, data)
     const entry = res.data.data
-    set(state => ({
-      entries: state.entries.map(e => e.id === id ? entry : e)
-    }))
+    set(state => {
+      const oldEntry = state.entries.find(e => e.id === id)
+      const updatedVaults = state.vaults.map(v => {
+        // Decrement old vault count
+        if (oldEntry && v.id === oldEntry.vault_id) {
+          return { ...v, password_entries_count: Math.max(0, (v.password_entries_count || 1) - 1) }
+        }
+        // Increment new vault count
+        if (v.id === entry.vault_id) {
+          return { ...v, password_entries_count: (v.password_entries_count || 0) + 1 }
+        }
+        return v
+      })
+      return {
+        entries: state.entries.map(e => e.id === id ? entry : e),
+        vaults: updatedVaults
+      }
+    })
     return entry
   },
 
   deleteEntry: async (id) => {
+    const entry = get().entries.find(e => e.id === id)
     await passwordApi.delete(id)
-    set(state => ({ entries: state.entries.filter(e => e.id !== id) }))
+    set(state => ({
+      entries: state.entries.filter(e => e.id !== id),
+      vaults: state.vaults.map(v =>
+        v.id === entry?.vault_id
+          ? { ...v, password_entries_count: Math.max(0, (v.password_entries_count || 1) - 1) }
+          : v
+      )
+    }))
   },
 
   toggleFavorite: async (id) => {
@@ -164,7 +221,8 @@ export const useVaultStore = create<VaultState>((set, get) => ({
 
   setSelectedVault: (id) => {
     set({ selectedVaultId: id })
-    get().fetchEntries()
+    // Fetch with explicit vault_id to ensure correct behavior
+    get().fetchEntries({ vault_id: id })
   },
 
   setSelectedCategory: (cat) => {

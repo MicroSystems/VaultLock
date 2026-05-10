@@ -88,11 +88,20 @@ export default function PasswordCard({ entry }: Props) {
               )}
             </div>
 
-            {entry.url && (
-              <p className="text-xs text-tertiary truncate">
-                {new URL(entry.url).hostname}
-              </p>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {entry.username && (
+                <p className="text-xs text-tertiary truncate">{entry.username}</p>
+              )}
+              {entry.vault && (
+                <p className="text-xs text-muted flex items-center gap-1">
+                  <span
+                    className="w-2 h-2 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: entry.vault.color }}
+                  />
+                  {entry.vault.name}
+                </p>
+              )}
+            </div>
           </div>
 
           {entry.tags.length > 0 && (

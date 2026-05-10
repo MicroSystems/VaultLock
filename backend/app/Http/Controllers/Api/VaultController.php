@@ -52,8 +52,16 @@ class VaultController extends Controller
     {
         $this->authorize('delete', $vault);
 
+        // Cannot delete the default vault
         if ($vault->is_default) {
-            return response()->json(['message' => 'Cannot delete default vault.'], 422);
+            return response()->json(['message' => 'Cannot delete the default vault.'], 422);
+        }
+
+        // Find the default vault - there should only be one
+        $defaultVault = $request->user()->vaults()->where('is_default', true)->first();
+        if ($defaultVault) {
+            // Move all password entries to the default vault
+            $vault->passwordEntries()->update(['vault_id' => $defaultVault->id]);
         }
 
         $vault->delete();

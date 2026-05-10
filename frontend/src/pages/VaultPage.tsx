@@ -30,7 +30,7 @@ export default function VaultPage() {
 
   useEffect(() => {
     fetchEntries({ sort_by: sortBy, per_page: 100 })
-  }, [sortBy])
+  }, [sortBy, selectedVaultId])
 
   const handleExport = async () => {
     try {

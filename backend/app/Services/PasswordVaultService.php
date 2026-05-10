@@ -84,6 +84,12 @@ class PasswordVaultService
             $entry->username = $data['username'] ?? $entry->username;
             $entry->url = $data['url'] ?? $entry->url;
             $entry->category = $data['category'] ?? $entry->category;
+
+            // Handle vault_id assignment
+            if (array_key_exists('vault_id', $data)) {
+                $entry->vault_id = $data['vault_id'];
+            }
+
             $entry->is_favorite = $data['is_favorite'] ?? $entry->is_favorite;
             $entry->expires_at = array_key_exists('expires_at', $data) ? $data['expires_at'] : $entry->expires_at;
             $entry->custom_fields = $data['custom_fields'] ?? $entry->custom_fields;

@@ -15,6 +15,7 @@ class UpdatePasswordEntryRequest extends FormRequest
             'url' => 'nullable|url|max:500',
             'notes' => 'nullable|string|max:5000',
             'category' => 'nullable|string|in:login,card,identity,secure_note,ssh_key,api_key,other',
+            'vault_id' => 'nullable|integer|exists:vaults,id',
             'is_favorite' => 'boolean',
             'expires_at' => 'nullable|date',
             'tags' => 'nullable|array',

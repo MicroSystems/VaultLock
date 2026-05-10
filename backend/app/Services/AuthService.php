@@ -27,7 +27,7 @@ class AuthService
         // Create default vault
         Vault::create([
             'user_id' => $user->id,
-            'name' => 'My Vault',
+            'name' => 'All Vaults',
             'description' => 'Default password vault',
             'is_default' => true,
             'color' => '#6366f1',
