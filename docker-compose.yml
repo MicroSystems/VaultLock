@@ -93,24 +93,24 @@ services:
     networks:
       - vaultlock
 
-  queue:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: vaultlock-queue
-    restart: unless-stopped
-    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
-    environment:
-      <<: *app-env
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - ./backend/storage:/var/www/storage
-    networks:
-      - vaultlock
+#  queue:
+#    build:
+#      context: ./backend
+#      dockerfile: Dockerfile
+#    container_name: vaultlock-queue
+#    restart: unless-stopped
+#    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+#    environment:
+#      <<: *app-env
+#    depends_on:
+#      mysql:
+#        condition: service_healthy
+#      redis:
+#        condition: service_healthy
+#    volumes:
+#      - ./backend/storage:/var/www/storage
+#    networks:
+#      - vaultlock
 
 volumes:
   mysql_data:

@@ -1,5 +1,9 @@
+.idea
 .env
-/backend/.env
+backend/.env
+backend/vendor
+backend/bootstrap/cache
+backend/storage/logs/laravel.log
 frontend/node_modules
 frontend/dist
 frontend/package-lock.json

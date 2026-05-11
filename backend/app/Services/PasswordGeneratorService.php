@@ -10,9 +10,6 @@ class PasswordGeneratorService
     private const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?';
     private const AMBIGUOUS = 'Il1O0oB8';
 
-    /**
-     * Generate a cryptographically secure password.
-     */
     public function generate(array $options = []): array
     {
         $opts = array_merge([
@@ -87,7 +84,6 @@ class PasswordGeneratorService
             $password[] = $this->secureRandomChar($charset);
         }
 
-        // Securely shuffle using Fisher-Yates
         $n = count($password);
         for ($i = $n - 1; $i > 0; $i--) {
             $j = random_int(0, $i);
@@ -113,7 +109,6 @@ class PasswordGeneratorService
             }
             $useVowel = !$useVowel;
 
-            // Occasionally add a number
             if ($i > 0 && $i % 4 === 0 && random_int(0, 1)) {
                 $password .= random_int(0, 9);
             }
@@ -137,24 +132,19 @@ class PasswordGeneratorService
         $score = 0;
         $length = strlen($password);
 
-        // Length scoring
         if ($length >= 8) $score += 10;
         if ($length >= 12) $score += 15;
         if ($length >= 16) $score += 15;
         if ($length >= 20) $score += 10;
 
-        // Character variety
         if (preg_match('/[a-z]/', $password)) $score += 10;
         if (preg_match('/[A-Z]/', $password)) $score += 10;
         if (preg_match('/[0-9]/', $password)) $score += 10;
         if (preg_match('/[^a-zA-Z0-9]/', $password)) $score += 15;
 
-        // Pattern penalties
-        if (preg_match('/(.)\1{2,}/', $password)) $score -= 10; // repeated chars
-        if (preg_match('/012|123|234|345|456|567|678|789|890/', $password)) $score -= 5; // sequential
-        if (preg_match('/abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno/i', $password)) $score -= 5;
+        if (preg_match('/(.)\1{2,}/', $password)) $score -= 10;
+        if (preg_match('/012|123|234|345|456|567|678|789|890/', $password)) $score -= 5;
 
-        // Bonus for mix of all types
         if (preg_match('/[a-z]/', $password) &&
             preg_match('/[A-Z]/', $password) &&
             preg_match('/[0-9]/', $password) &&

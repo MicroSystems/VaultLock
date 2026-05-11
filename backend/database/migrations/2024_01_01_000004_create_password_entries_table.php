@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('username')->nullable();
             $table->text('encrypted_password'); // AES-256 encrypted
-            $table->string('url')->nullable();
+            $table->text('url')->nullable();
             $table->text('encrypted_notes')->nullable(); // AES-256 encrypted
             $table->string('category')->default('login'); // login, card, identity, secure_note, etc.
             $table->boolean('is_favorite')->default(false);

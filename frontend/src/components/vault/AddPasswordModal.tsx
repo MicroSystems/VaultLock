@@ -134,7 +134,22 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
     }
 
     const isApiKey = form.category === 'api_key'
-    if (!isApiKey && !form.password && !editEntry) {
+    const isCard = form.category === 'card'
+
+    // API Key validation
+    if (isApiKey && !form.api_key_value && !editEntry) {
+      toast.error('API Key is required')
+      return
+    }
+
+    // Credit Card validation
+    if (isCard && !form.card_number && !editEntry) {
+      toast.error('Card number is required')
+      return
+    }
+
+    // Regular password validation (skip for API keys and cards)
+    if (!isApiKey && !isCard && !form.password && !editEntry) {
       toast.error('Password is required')
       return
     }
@@ -144,7 +159,7 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
       const payload: Record<string, unknown> = {
         title: form.title,
         username: form.username || undefined,
-        password: form.password || undefined,
+        password: isApiKey || isCard ? undefined : (form.password || undefined),
         url: form.url || undefined,
         category: form.category,
         vault_id: form.vault_id || undefined,
@@ -152,16 +167,8 @@ export default function AddPasswordModal({ onClose, editEntry, viewMode = false 
         notes: form.notes || undefined,
       }
 
-      if (isApiKey) {
+      if (isCard) {
         const custom: Record<string, string> = {}
-        if (form.api_key_value) custom.api_key_value = form.api_key_value
-        if (form.api_key_prefix) custom.api_key_prefix = form.api_key_prefix
-        if (form.endpoint) custom.endpoint = form.endpoint
-        payload.custom_fields = custom
-      }
-
-      if (form.category === 'card') {
-        const custom: Record<string, string> = payload.custom_fields as Record<string, string> || {}
         if (form.card_number) custom.card_number = form.card_number.replace(/\s/g, '')
         if (form.card_holder) custom.card_holder = form.card_holder
         if (form.expiry) custom.expiry = form.expiry

@@ -38,7 +38,6 @@ class PasswordEntry extends Model
         'custom_fields' => 'array',
     ];
 
-    // Never expose encrypted data in default serialization
     protected $hidden = [
         'encrypted_password',
         'encrypted_notes',
@@ -69,33 +68,21 @@ class PasswordEntry extends Model
         return $this->hasMany(SharedPassword::class);
     }
 
-    /**
-     * Set and encrypt the password.
-     */
     public function setPassword(string $plainPassword): void
     {
         $this->encrypted_password = Crypt::encryptString($plainPassword);
     }
 
-    /**
-     * Decrypt and return the password.
-     */
     public function getDecryptedPassword(): string
     {
         return Crypt::decryptString($this->encrypted_password);
     }
 
-    /**
-     * Set and encrypt notes.
-     */
     public function setNotes(?string $plainNotes): void
     {
         $this->encrypted_notes = $plainNotes ? Crypt::encryptString($plainNotes) : null;
     }
 
-    /**
-     * Decrypt and return notes.
-     */
     public function getDecryptedNotes(): ?string
     {
         return $this->encrypted_notes ? Crypt::decryptString($this->encrypted_notes) : null;

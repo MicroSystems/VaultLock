@@ -39,17 +39,8 @@ export default function PasswordCard({ entry }: Props) {
   const getFaviconUrl = (url: string) => {
     try {
       const domain = new URL(url).hostname
-      // Primary: Google's favicon service
-      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-    } catch {
-      return null
-    }
-  }
-
-  const getFaviconFallback = (url: string) => {
-    try {
-      const domain = new URL(url).hostname
-      return `https://icons.duckduckgo.com/ip3/${domain}.ico`
+      // Use backend favicon proxy
+      return `/api/favicon/${btoa(domain)}`
     } catch {
       return null
     }
@@ -58,21 +49,6 @@ export default function PasswordCard({ entry }: Props) {
   const favicon = entry.url ? getFaviconUrl(entry.url) : null
   const initial = entry.title ? entry.title.charAt(0).toUpperCase() : '?'
 
-  const handleFaviconError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget
-    if (img.dataset.triedFallback) {
-      img.style.display = 'none'
-      return
-    }
-    img.dataset.triedFallback = 'true'
-    const fallbackUrl = entry.url ? getFaviconFallback(entry.url) : null
-    if (fallbackUrl) {
-      img.src = fallbackUrl
-    } else {
-      img.style.display = 'none'
-    }
-  }
-
   return (
     <>
       <div className={clsx(
@@ -80,15 +56,11 @@ export default function PasswordCard({ entry }: Props) {
         entry.is_expired && 'border-red-500/25'
       )}>
         <div className="w-8 h-8 rounded-lg bg-tertiary flex items-center justify-center flex-shrink-0 text-sm font-medium text-primary overflow-hidden">
-          {favicon
-            ? <img
-                src={favicon}
-                alt=""
-                className="w-5 h-5"
-                onError={handleFaviconError}
-              />
-            : initial
-          }
+          {favicon ? (
+            <img src={favicon} alt="" className="w-5 h-5" />
+          ) : (
+            initial
+          )}
         </div>
 
         <div className="flex-1 min-w-0 flex items-center gap-4">

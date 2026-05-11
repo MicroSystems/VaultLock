@@ -14,11 +14,10 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
-            'avatar' => $this->avatar,
-            'role' => $this->role,
-            'two_factor_enabled' => $this->two_factor_enabled,
+            'role' => $this->role ?? 'user',
+            'two_factor_enabled' => $this->two_factor_enabled ?? false,
             'last_login_at' => $this->last_login_at?->toISOString(),
-            'timezone' => $this->timezone,
+            'timezone' => $this->timezone ?? 'UTC',
             'created_at' => $this->created_at->toISOString(),
         ];
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { authApi } from '@/api'
@@ -12,6 +12,16 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [rememberMe, setRememberMe] = useState(false)
+
+  // Load saved email on mount
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('vaultlock_remember_email')
+    if (savedEmail) {
+      setForm(p => ({ ...p, email: savedEmail }))
+      setRememberMe(true)
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -21,6 +31,14 @@ export default function LoginPage() {
     try {
       const res = await authApi.login(form)
       setAuth(res.data.user, res.data.token)
+
+      // Remember email if checkbox is checked
+      if (rememberMe) {
+        localStorage.setItem('vaultlock_remember_email', form.email)
+      } else {
+        localStorage.removeItem('vaultlock_remember_email')
+      }
+
       toast.success('Welcome back!')
       navigate('/vault')
     } catch (err: any) {
@@ -66,6 +84,19 @@ export default function LoginPage() {
                 autoFocus
               />
               {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
+            </div>
+
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="rememberMe"
+                checked={rememberMe}
+                onChange={e => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-subtle text-claude-500 focus:ring-claude-500 cursor-pointer"
+              />
+              <label htmlFor="rememberMe" className="ml-2 text-sm text-tertiary cursor-pointer">
+                Remember me
+              </label>
             </div>
 
             <div>

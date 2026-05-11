@@ -6,7 +6,6 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\Vault;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -21,10 +20,9 @@ class AuthService
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => $data['password'], // hashed by cast
+            'password' => $data['password'],
         ]);
 
-        // Create default vault
         Vault::create([
             'user_id' => $user->id,
             'name' => 'All Vaults',
@@ -47,7 +45,6 @@ class AuthService
     {
         $throttleKey = 'login:' . strtolower($credentials['email']) . ':' . $ip;
 
-        // Rate limit check
         $attempts = Cache::get($throttleKey, 0);
         if ($attempts >= self::MAX_ATTEMPTS) {
             $seconds = Cache::getTimeToLive($throttleKey);
@@ -77,23 +74,14 @@ class AuthService
             ]);
         }
 
-        if ($user->isLocked()) {
-            throw ValidationException::withMessages([
-                'email' => ['Your account is temporarily locked. Please try again later.'],
-            ]);
-        }
-
-        // Clear rate limit on success
         Cache::forget($throttleKey);
 
-        // Update login info
         $user->update([
             'last_login_at' => now(),
             'last_login_ip' => $ip,
             'failed_login_attempts' => 0,
         ]);
 
-        // Revoke old tokens (optional: keep last N)
         $user->tokens()->where('name', $deviceName)->delete();
 
         $token = $user->createToken($deviceName, ['*'], now()->addDays(30))->plainTextToken;

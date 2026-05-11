@@ -7,7 +7,6 @@ use App\Http\Requests\PasswordEntry\StorePasswordEntryRequest;
 use App\Http\Requests\PasswordEntry\UpdatePasswordEntryRequest;
 use App\Http\Resources\PasswordEntryResource;
 use App\Models\PasswordEntry;
-use App\Models\Vault;
 use App\Services\PasswordVaultService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -170,7 +169,7 @@ class PasswordEntryController extends Controller
                     $entry->title,
                     $entry->username,
                     $entry->url,
-                    '', // Don't export encrypted notes as plaintext; user must view individually
+                    '',
                     $entry->category,
                     $entry->tags->pluck('name')->join(', '),
                     $entry->created_at->toISOString(),

@@ -8,7 +8,6 @@ use App\Models\PasswordHistory;
 use App\Models\User;
 use App\Models\Vault;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class PasswordVaultService
@@ -17,14 +16,9 @@ class PasswordVaultService
         private PasswordGeneratorService $generator
     ) {}
 
-    /**
-     * Create a new password entry with encryption.
-     */
     public function createEntry(User $user, Vault $vault, array $data): PasswordEntry
     {
         return DB::transaction(function () use ($user, $vault, $data) {
-            $strength = $this->generator->calculateStrength($data['password']);
-
             $entry = new PasswordEntry();
             $entry->user_id = $user->id;
             $entry->vault_id = $vault->id;
@@ -33,15 +27,18 @@ class PasswordVaultService
             $entry->url = $data['url'] ?? null;
             $entry->category = $data['category'] ?? 'login';
             $entry->is_favorite = $data['is_favorite'] ?? false;
-            $entry->password_strength = $strength;
-            $entry->password_changed_at = now();
             $entry->expires_at = $data['expires_at'] ?? null;
             $entry->custom_fields = $data['custom_fields'] ?? null;
-            $entry->setPassword($data['password']);
+
+            if (!empty($data['password'])) {
+                $entry->password_strength = $this->generator->calculateStrength($data['password']);
+                $entry->password_changed_at = now();
+                $entry->setPassword($data['password']);
+            }
+
             $entry->setNotes($data['notes'] ?? null);
             $entry->save();
 
-            // Attach tags
             if (!empty($data['tags'])) {
                 $tagIds = $this->resolveTagIds($user, $data['tags']);
                 $entry->tags()->sync($tagIds);
@@ -59,13 +56,9 @@ class PasswordVaultService
         });
     }
 
-    /**
-     * Update a password entry with history tracking.
-     */
     public function updateEntry(User $user, PasswordEntry $entry, array $data): PasswordEntry
     {
         return DB::transaction(function () use ($user, $entry, $data) {
-            // Track password history if password changed
             if (isset($data['password']) && !empty($data['password'])) {
                 PasswordHistory::create([
                     'password_entry_id' => $entry->id,
@@ -85,7 +78,6 @@ class PasswordVaultService
             $entry->url = $data['url'] ?? $entry->url;
             $entry->category = $data['category'] ?? $entry->category;
 
-            // Handle vault_id assignment
             if (array_key_exists('vault_id', $data)) {
                 $entry->vault_id = $data['vault_id'];
             }
@@ -117,9 +109,6 @@ class PasswordVaultService
         });
     }
 
-    /**
-     * Decrypt and return the password (logged action).
-     */
     public function revealPassword(User $user, PasswordEntry $entry): string
     {
         AuditLog::record(
@@ -134,9 +123,6 @@ class PasswordVaultService
         return $entry->getDecryptedPassword();
     }
 
-    /**
-     * List entries with filtering, search, and pagination.
-     */
     public function listEntries(User $user, array $filters = []): LengthAwarePaginator
     {
         $query = PasswordEntry::where('user_id', $user->id)
@@ -180,7 +166,6 @@ class PasswordVaultService
             if (is_numeric($tag)) {
                 $tagIds[] = (int) $tag;
             } else {
-                // Create tag if it doesn't exist
                 $tagModel = $user->tags()->firstOrCreate(
                     ['name' => $tag],
                     ['color' => '#' . substr(md5($tag), 0, 6)]
@@ -191,28 +176,25 @@ class PasswordVaultService
         return $tagIds;
     }
 
-    /**
-     * Import passwords from CSV.
-     */
     public function importFromCsv(User $user, Vault $vault, array $rows): array
     {
         $imported = 0;
         $errors = [];
         $skipped = [];
 
-        \Illuminate\Support\Facades\Log::error('CSV IMPORT START', ['row_count' => count($rows)]);
-
+        // Map Bitwarden/Various CSV formats
         $fieldMap = [
             'name' => 'title',
             'login_password' => 'password',
             'login_username' => 'username',
             'login_uri' => 'url',
+            'uri' => 'url',
             'notes' => 'notes',
+            'type' => 'type',
         ];
 
         foreach ($rows as $index => $row) {
             try {
-                // Normalize keys to lowercase and map CSV fields to DB fields
                 $mappedRow = [];
                 foreach ($row as $key => $value) {
                     $normalizedKey = strtolower(trim($key));
@@ -220,36 +202,42 @@ class PasswordVaultService
                     $mappedRow[$mappedKey] = $value;
                 }
 
-                \Illuminate\Support\Facades\Log::error('Processing row ' . $index, ['title' => $mappedRow['title'] ?? 'NONE', 'has_password' => !empty($mappedRow['password'])]);
-
-                if (empty($mappedRow['title']) || empty($mappedRow['password'])) {
-                    $skipped[] = "Row {$index}: title='{$mappedRow['title']}' password=" . (empty($mappedRow['password']) ? 'EMPTY' : 'present');
-                    $errors[] = "Row {$index}: title and password are required";
+                // Skip entries without title
+                if (empty($mappedRow['title'])) {
+                    $skipped[] = "Row {$index}: missing title";
+                    $errors[] = "Row {$index}: title is required";
                     continue;
                 }
 
+                // Determine category based on type
+                $type = $mappedRow['type'] ?? 'login';
+                $category = match ($type) {
+                    'card' => 'card',
+                    'identity' => 'identity',
+                    'login' => 'login',
+                    default => 'login',
+                };
+
+                // If it's a login, require password; otherwise allow without password
+                if ($category === 'login' && empty(trim($mappedRow['password'] ?? ''))) {
+                    // Convert to secure_note if no password
+                    $category = 'secure_note';
+                }
+
                 $this->createEntry($user, $vault, [
-                    'title' => $mappedRow['title'],
-                    'username' => $mappedRow['username'] ?? $mappedRow['email'] ?? null,
-                    'password' => $mappedRow['password'],
-                    'url' => $mappedRow['url'] ?? $mappedRow['website'] ?? null,
-                    'notes' => $mappedRow['notes'] ?? null,
-                    'category' => 'login',
+                    'title' => trim($mappedRow['title']),
+                    'username' => isset($mappedRow['username']) ? trim($mappedRow['username']) : null,
+                    'password' => isset($mappedRow['password']) ? trim($mappedRow['password']) : null,
+                    'url' => isset($mappedRow['url']) ? trim($mappedRow['url']) : null,
+                    'notes' => isset($mappedRow['notes']) ? trim($mappedRow['notes']) : null,
+                    'category' => $category,
                 ]);
 
                 $imported++;
             } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('CSV IMPORT ERROR row ' . $index, ['error' => $e->getMessage()]);
                 $errors[] = "Row {$index}: " . $e->getMessage();
             }
         }
-
-        \Illuminate\Support\Facades\Log::error('CSV IMPORT END', [
-            'total_rows' => count($rows),
-            'imported' => $imported,
-            'errors' => $errors,
-            'skipped' => $skipped,
-        ]);
 
         return ['imported' => $imported, 'errors' => $errors, 'skipped' => $skipped, 'total' => count($rows)];
     }

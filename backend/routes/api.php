@@ -2,23 +2,18 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FaviconController;
 use App\Http\Controllers\Api\PasswordEntryController;
 use App\Http\Controllers\Api\PasswordGeneratorController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\VaultController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-*/
+Route::get('/favicon/{domain}', [FaviconController::class, 'show']);
 
-// Public routes
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:30,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 
-// Email verification (signed URL, no auth required)
 Route::get('/email/verify/{id}/{hash}', function (\Illuminate\Http\Request $request) {
     $user = \App\Models\User::findOrFail($request->id);
 
@@ -35,11 +30,9 @@ Route::get('/email/verify/{id}/{hash}', function (\Illuminate\Http\Request $requ
     return response()->json(['message' => 'Email verified successfully.']);
 })->middleware(['signed'])->name('verification.verify');
 
-// Password strength check (public for registration UX)
 Route::post('/passwords/check-strength', [PasswordGeneratorController::class, 'checkStrength'])
     ->middleware('throttle:60,1');
 
-// Protected routes
 Route::middleware('auth:sanctum')->group(function () {
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
